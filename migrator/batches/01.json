@@ -1,0 +1,8 @@
+{
+  "title": "批 1：Common、Model 改成 .NET 11 类库",
+  "allow": "src/",
+  "suffixes": [".cs", ".csproj", ".slnx"],
+  "packages": { "Newtonsoft.Json": "13.0.4" },
+  "max_files": 60,
+  "max_lines": 2500
+}

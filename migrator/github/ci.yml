@@ -1,0 +1,49 @@
+name: CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # 日常的 PR 只改 src/ 和 docs/。动了别的（验收标准、流水线、老工程、根目录的构建配置），要人点头。
+  # 贴了 human-ok 以后又推了新提交（synchronize），不算数：看过再把标签取下重贴。
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2              # 合并提交 + 两个父提交；第一个父提交是 master
+          persist-credentials: false
+      - env:
+          HUMAN_OK: ${{ contains(github.event.pull_request.labels.*.name, 'human-ok') && github.event.action != 'synchronize' }}
+        run: |
+          touched=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD -- . ':(exclude)src' ':(exclude)docs')
+          echo "$touched"
+          if [ -n "$touched" ] && [ "$HUMAN_OK" != true ]; then
+            echo "::error::这个 PR 动了 src/ 和 docs/ 以外的文件（清单见上），要人看过并贴 human-ok 标签"
+            exit 1
+          fi
+
+  # 会执行 PR 里的代码 → 没有任何 secret，token 只读
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - run: |
+          # master 上还没有新代码（批 1 合并之前）才允许没有 src/
+          if ! git cat-file -e HEAD^1:src/InstantDelivery.slnx 2>/dev/null; then export ALLOW_EMPTY=1; fi
+          bash migrator/verify.sh
