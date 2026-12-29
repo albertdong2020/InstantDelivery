@@ -7,7 +7,7 @@ namespace Baseline.Tests.Tests;
 /// Packages/{id}/History and Packages/Cost do not.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class AuthTests
+public class AuthTests : ApiTest
 {
     // One golden file for all 39: the refusal is the same everywhere. IDs do not
     // exist and bodies are empty, so if a new API forgets [Authorize] on a write,
@@ -64,16 +64,26 @@ public class AuthTests
         await Golden.Check("Auth/Anonymous-Refused", resp);
     }
 
-    // The only two endpoints limited to a role (Admin). "customer" exists, so
-    // the refusal is about the caller, not about an unknown user name.
+    // The only two endpoints limited to a role (Admin). Two tests, because the
+    // two endpoints are migrated in different batches (5 and 8).
     [Theory]
     [InlineData(As.Employee)]
     [InlineData(As.Courier)]
     [InlineData(As.Customer)]
-    public async Task Users_endpoints_are_refused_for_non_admins(As who)
+    public async Task Users_page_is_refused_for_non_admins(As who)
     {
         using var page = await Api.Get("Users/Page?PageSize=1&PageIndex=1", who);
         await Golden.Check("Auth/NonAdmin-Refused", page);
+    }
+
+    // "customer" exists, so the refusal is about the caller, not about an
+    // unknown user name.
+    [Theory]
+    [InlineData(As.Employee)]
+    [InlineData(As.Courier)]
+    [InlineData(As.Customer)]
+    public async Task Change_role_is_refused_for_non_admins(As who)
+    {
         using var change = await Api.Post("Users/ChangeRole/customer", 3, who); // 3 = the role it already has
         await Golden.Check("Auth/NonAdmin-Refused", change);
     }

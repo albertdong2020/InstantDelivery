@@ -4,7 +4,7 @@ namespace Baseline.Tests.Tests;
 
 /// <summary>UsersController, Admin only. Refusals are in AuthTests.</summary>
 [Collection(ApiCollection.Name)]
-public class UsersTests
+public class UsersTests : ApiTest
 {
     // User names are unique, so the order has no ties.
     [Theory]

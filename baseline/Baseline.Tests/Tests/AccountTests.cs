@@ -7,7 +7,7 @@ namespace Baseline.Tests.Tests;
 /// Tokens differ on every login, so logins are checked by status, not by golden file.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class AccountTests
+public class AccountTests : ApiTest
 {
     private const string OldPassword = "employee123";
     private const string NewPassword = "changed123";

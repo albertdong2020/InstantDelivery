@@ -13,7 +13,7 @@ namespace Baseline.Tests.Tests;
 /// Do not give employees an Email here; see EmployeesTests.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class PackagesTests
+public class PackagesTests : ApiTest
 {
     private const string FirstPage = "PageSize=3&PageIndex=1&SortDirection=&SortProperty=";
 

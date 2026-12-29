@@ -7,7 +7,7 @@ namespace Baseline.Tests.Tests;
 /// Frozen data: 30 vehicles, 10 models, no vehicle belongs to an employee.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class VehiclesTests
+public class VehiclesTests : ApiTest
 {
     [Theory]
     [InlineData(1)]

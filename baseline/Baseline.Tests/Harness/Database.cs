@@ -9,6 +9,12 @@ namespace Baseline.Tests.Harness;
 /// </summary>
 public static class Database
 {
+    /// <summary>
+    /// True once a test has sent a request that may have changed data since the
+    /// last restore. Set by Api.Send, cleared by Restore, checked by ApiTest.
+    /// </summary>
+    public static bool Dirty { get; set; }
+
     public static void Restore()
     {
         if (!File.Exists(Settings.BackupFile))
@@ -22,6 +28,7 @@ public static class Database
         Exec(conn, $"IF DB_ID(N'{db}') IS NOT NULL ALTER DATABASE [{db}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE");
         Exec(conn, $"RESTORE DATABASE [{db}] FROM DISK = @bak WITH REPLACE", ("@bak", Settings.BackupFile));
         Exec(conn, $"ALTER DATABASE [{db}] SET MULTI_USER");
+        Dirty = false;
     }
 
     private static void Exec(SqlConnection conn, string sql, params (string Name, object Value)[] args)

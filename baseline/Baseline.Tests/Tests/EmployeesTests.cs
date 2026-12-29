@@ -11,7 +11,7 @@ namespace Baseline.Tests.Tests;
 /// address. All frozen employees have none. So mails are NOT covered.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class EmployeesTests
+public class EmployeesTests : ApiTest
 {
     /// <summary>Employee 1 with vehicle: the only courier called Ted Kolonko.</summary>
     public const string DriverOne =

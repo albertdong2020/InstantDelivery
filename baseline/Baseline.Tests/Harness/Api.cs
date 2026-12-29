@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -120,6 +121,14 @@ public static class Api
     {
         if (who != As.Anonymous)
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await Token(who));
-        return await Http.SendAsync(req);
+
+        // Set before sending: a request that times out may still have written.
+        var wasDirty = Database.Dirty;
+        if (req.Method != HttpMethod.Get)
+            Database.Dirty = true;
+        var resp = await Http.SendAsync(req);
+        if (resp.StatusCode == HttpStatusCode.Unauthorized)
+            Database.Dirty = wasDirty; // refused before the controller ran: nothing written
+        return resp;
     }
 }

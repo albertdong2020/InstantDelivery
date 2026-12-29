@@ -10,7 +10,7 @@ namespace Baseline.Tests.Tests;
 /// Pattern numbers refer to ExampleTests.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class CustomersTests
+public class CustomersTests : ApiTest
 {
     // --- Pattern 2: plain reads of the logged-in customer's own data.
     [Fact]

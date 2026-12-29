@@ -4,7 +4,7 @@ namespace Baseline.Tests.Tests;
 
 /// <summary>Both StatisticsController endpoints. Neither depends on today's date.</summary>
 [Collection(ApiCollection.Name)]
-public class StatisticsTests
+public class StatisticsTests : ApiTest
 {
     [Theory]
     [InlineData("Finance")]

@@ -7,7 +7,7 @@ namespace Baseline.Tests.Tests;
 /// the remaining endpoints (exercise 4). Golden file names: Group/Endpoint-Case.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class ExampleTests
+public class ExampleTests : ApiTest
 {
     // --- Pattern 1: login. The token itself changes every time, so only the
     // status is compared; the roles the API reports for the account are golden.
