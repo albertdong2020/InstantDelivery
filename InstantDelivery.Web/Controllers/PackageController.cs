@@ -17,7 +17,7 @@ namespace InstantDelivery.Web.Controllers
     /// </summary>
     public class PackageController : Controller
     {
-        private const string baseUri = "https://instantdelivery.azurewebsites.net/api/";
+        private const string baseUri = "http://localhost:13600/";
         private readonly HttpClient client = new HttpClient();
 
         public PackageController()

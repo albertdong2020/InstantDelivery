@@ -57,7 +57,7 @@ app.config(['$routeProvider', '$locationProvider', function ($routeProvider, $lo
  * Globalne stałe aplikacji
  */
 app.constant('config', {
-    baseUri: 'https://instantdelivery.azurewebsites.net/api/'
+    baseUri: 'http://localhost:13600/'
     //baseUri: 'https://localhost:44300/'
 });
 
