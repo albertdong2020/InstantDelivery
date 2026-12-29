@@ -1,0 +1,220 @@
+{
+  "InstantDelivery.Common.Enums.Gender": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "Male": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Mężczyczna\")"
+        ]
+      },
+      "Female": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Kobieta\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Enums.PackageEventType": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "ReadyToPickFromSender": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Paczka zarejestrowana\")",
+          "System.ComponentModel.DescriptionAttribute(\"Paczka czeka na odebranie od nadawcy\")"
+        ]
+      },
+      "CourierAssignedToPickFrom": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Paczka zarejestrowana\")",
+          "System.ComponentModel.DescriptionAttribute(\"Przydzielono kuriera do odebrania paczki od klienta\")"
+        ]
+      },
+      "RegisteredInWarehouse": {
+        "value": 2,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Paczka zarejestrowana\")",
+          "System.ComponentModel.DescriptionAttribute(\"Paczka zarejestrowana w magazynie\")"
+        ]
+      },
+      "HandedToCourier": {
+        "value": 3,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Paczka zarejestrowana\")",
+          "System.ComponentModel.DescriptionAttribute(\"Paczka przekazana kurierowi\")"
+        ]
+      },
+      "NoticeLeft": {
+        "value": 4,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Pozostawione awizo\")",
+          "System.ComponentModel.DescriptionAttribute(\"Pozostawione awizo\")"
+        ]
+      },
+      "Delivered": {
+        "value": 5,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.DisplayAttribute(Name = \"Paczka dostarczona\")",
+          "System.ComponentModel.DescriptionAttribute(\"Paczka dostarczona\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Enums.PackageStatus": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "InWarehouse": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"W magazynie\")"
+        ]
+      },
+      "AtClientsLocation": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"U klienta\")"
+        ]
+      },
+      "ToPickUp": {
+        "value": 2,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Do odebrania\")"
+        ]
+      },
+      "InDelivery": {
+        "value": 3,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"W dostawie\")"
+        ]
+      },
+      "Delivered": {
+        "value": 4,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Dostarczona\")"
+        ]
+      },
+      "NoticeLeft": {
+        "value": 5,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Awizowana\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Enums.PackageStatusFilter": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "Delivered": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Dostarczone\")"
+        ]
+      },
+      "New": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Nowe\")"
+        ]
+      },
+      "ToPickUp": {
+        "value": 2,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Do odebrania\")"
+        ]
+      },
+      "InDelivery": {
+        "value": 3,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"W dostawie\")"
+        ]
+      },
+      "All": {
+        "value": 4,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Wszystkie\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Enums.Rank": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "Beginner": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Początkujący\")"
+        ]
+      },
+      "Advanced": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Zaawansowany\")"
+        ]
+      },
+      "Veteran": {
+        "value": 2,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Weteran\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Enums.Role": {
+    "kind": "enum of System.Int32",
+    "attributes": [],
+    "members": {
+      "Admin": {
+        "value": 0,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Administrator\")"
+        ]
+      },
+      "Courier": {
+        "value": 1,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Kurier\")"
+        ]
+      },
+      "AdministrativeEmployee": {
+        "value": 2,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Pracownik administracyjny\")"
+        ]
+      },
+      "Customer": {
+        "value": 3,
+        "attributes": [
+          "System.ComponentModel.DescriptionAttribute(\"Klient\")"
+        ]
+      }
+    }
+  },
+  "InstantDelivery.Common.Extensions.EnumExtensions": {
+    "kind": "static class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {},
+    "members": [
+      "static System.String GetDescription(this System.Enum enum)"
+    ]
+  },
+  "InstantDelivery.Common.Extensions.StringExtensions": {
+    "kind": "static class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {},
+    "members": [
+      "static System.String ReplaceNationalCharacters(this System.String s)"
+    ]
+  }
+}

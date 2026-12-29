@@ -1,0 +1,26 @@
+name: DB restore
+# 只证明一件事：Windows 上备份的 .bak 能在 Linux 的 SQL Server 里恢复。批 3 起基线测试要用它。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [baseline/InstantDeliveryDb.bak, migrator/restore.sh, .github/workflows/db.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          PW="Aa1-$(openssl rand -hex 16)"    # 用完就扔的密码，container 随 job 一起消失
+          echo "::add-mask::$PW"
+          export PW
+          # .bak 来自 SQL Server 2025（内部版本 998），更老的镜像恢复不了
+          docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$PW" \
+            -v "$PWD/baseline:/bak:ro" mcr.microsoft.com/mssql/server:2025-latest
+          bash migrator/restore.sh

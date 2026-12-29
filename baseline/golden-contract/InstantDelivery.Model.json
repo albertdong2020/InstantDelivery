@@ -1,0 +1,1580 @@
+{
+  "InstantDelivery.Model.AddressDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "City": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Country": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Number": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "PostalCode": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "State": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Street": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "City": "null",
+      "Country": "null",
+      "Number": "null",
+      "PostalCode": "null",
+      "State": "null",
+      "Street": "null"
+    }
+  },
+  "InstantDelivery.Model.ChangePasswordDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "ConfirmNewPassword": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.CompareAttribute(\"NewPassword\", ErrorMessage = \"Hasła muszą się zgadzać\")",
+          "System.ComponentModel.DataAnnotations.MinLengthAttribute(6, ErrorMessage = \"Hasło musi składać się z co najmniej 6 znaków\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "CurrentPassword": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "NewPassword": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.MinLengthAttribute(6, ErrorMessage = \"Hasło musi składać się z co najmniej 6 znaków\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "ConfirmNewPassword": "null",
+      "CurrentPassword": "null",
+      "Error": "null",
+      "NewPassword": "null"
+    }
+  },
+  "InstantDelivery.Model.Customers.CustomerAddressDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Address": {
+        "type": "InstantDelivery.Model.AddressDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Address": "null",
+      "FirstName": "null",
+      "LastName": "null"
+    }
+  },
+  "InstantDelivery.Model.Customers.CustomerProfileDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Address": {
+        "type": "InstantDelivery.Model.AddressDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "DateOfBirth": {
+        "type": "System.Nullable<System.DateTime>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Gender": {
+        "type": "InstantDelivery.Common.Enums.Gender",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "PhoneNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "RankDescription": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Address": "null",
+      "DateOfBirth": "null",
+      "FirstName": "null",
+      "Gender": "Male",
+      "LastName": "null",
+      "PhoneNumber": "null",
+      "RankDescription": "null"
+    }
+  },
+  "InstantDelivery.Model.Customers.CustomerRegisterDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Address": {
+        "type": "InstantDelivery.Model.AddressDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "ConfirmPassword": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "DateOfBirth": {
+        "type": "System.Nullable<System.DateTime>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Email": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Gender": {
+        "type": "InstantDelivery.Common.Enums.Gender",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Password": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.CompareAttribute(\"ConfirmPassword\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "PhoneNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "UserName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Address": "new InstantDelivery.Model.AddressDto",
+      "ConfirmPassword": "null",
+      "DateOfBirth": "null",
+      "Email": "null",
+      "FirstName": "null",
+      "Gender": "Male",
+      "LastName": "null",
+      "Password": "null",
+      "PhoneNumber": "null",
+      "UserName": "null"
+    }
+  },
+  "InstantDelivery.Model.Customers.CustomerUpdateProfileDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Address": {
+        "type": "InstantDelivery.Model.AddressDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      },
+      "PhoneNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute()"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Address": "null",
+      "FirstName": "null",
+      "LastName": "null",
+      "PhoneNumber": "null"
+    }
+  },
+  "InstantDelivery.Model.Employees.EmployeeAddDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.Employees.EmployeeDto",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "FatherName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]+\", ErrorMessage = \"Proszę podać poprawne imię\")"
+        ]
+      },
+      "MotherName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]+\", ErrorMessage = \"Proszę podać poprawne imię\")"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Comments": "null",
+      "DateOfBirth": "null",
+      "Email": "null",
+      "Error": "null",
+      "FatherName": "null",
+      "FirstName": "null",
+      "Gender": "Male",
+      "HireDate": "null",
+      "Id": "0",
+      "LastName": "null",
+      "MotherName": "null",
+      "Pesel": "null",
+      "PhoneNumber": "null",
+      "Role": "null",
+      "Salary": "0"
+    }
+  },
+  "InstantDelivery.Model.Employees.EmployeeDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "Comments": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "DateOfBirth": {
+        "type": "System.Nullable<System.DateTime>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Email": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.EmailAddressAttribute(ErrorMessage = \"Proszę podać poprawny email\")"
+        ]
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne imię\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Gender": {
+        "type": "InstantDelivery.Common.Enums.Gender",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "HireDate": {
+        "type": "System.Nullable<System.DateTime>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne nazwisko\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Pesel": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "PhoneNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.PhoneAttribute(ErrorMessage = \"Proszę podać poprawny numer telefonu\")"
+        ]
+      },
+      "Role": {
+        "type": "System.Nullable<InstantDelivery.Common.Enums.Role>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      },
+      "Salary": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Comments": "null",
+      "DateOfBirth": "null",
+      "Email": "null",
+      "Error": "null",
+      "FirstName": "null",
+      "Gender": "Male",
+      "HireDate": "null",
+      "Id": "0",
+      "LastName": "null",
+      "Pesel": "null",
+      "PhoneNumber": "null",
+      "Role": "null",
+      "Salary": "0"
+    }
+  },
+  "InstantDelivery.Model.Employees.EmployeePackagesDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne imię\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne nazwisko\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Packages": {
+        "type": "System.Collections.Generic.List<InstantDelivery.Model.Packages.PackageDto>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Error": "null",
+      "FirstName": "null",
+      "Id": "0",
+      "LastName": "null",
+      "Packages": "null"
+    }
+  },
+  "InstantDelivery.Model.Employees.EmployeeVehicleDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne imię\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"[A-ZĄĆĘŁŃÓŚŹŻ]{1}[a-ząćęłńóśżź]*\", ErrorMessage = \"Proszę podać poprawne nazwisko\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Vehicle": {
+        "type": "InstantDelivery.Model.Vehicles.VehicleDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Error": "null",
+      "FirstName": "null",
+      "Id": "0",
+      "LastName": "null",
+      "Vehicle": "null"
+    }
+  },
+  "InstantDelivery.Model.Packages.PackageCustomerDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.Packages.PackageDto",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "StatusDescription": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Cost": "0",
+      "EmployeeId": "null",
+      "Error": "null",
+      "Height": "0",
+      "Id": "0",
+      "Length": "0",
+      "Recipient": "null",
+      "Sender": "null",
+      "ShippingAddress": "new InstantDelivery.Model.AddressDto",
+      "Status": "InWarehouse",
+      "StatusDescription": "null",
+      "Weight": "0",
+      "Width": "0"
+    }
+  },
+  "InstantDelivery.Model.Packages.PackageDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "Cost": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "EmployeeId": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Height": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RangeAttribute(1, 100, ErrorMessage = \"Paczka posiada niedopuszczalną wysokość\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Length": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RangeAttribute(1, 250, ErrorMessage = \"Paczka posiada niedopuszczalną długość\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Recipient": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Sender": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "ShippingAddress": {
+        "type": "InstantDelivery.Model.AddressDto",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Status": {
+        "type": "InstantDelivery.Common.Enums.PackageStatus",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      },
+      "Weight": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RangeAttribute(1, 150, ErrorMessage = \"Paczka posiada niedopuszczalną wagę\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Width": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RangeAttribute(1, 100, ErrorMessage = \"Paczka posiada niedopuszczalną szerokość\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Cost": "0",
+      "EmployeeId": "null",
+      "Error": "null",
+      "Height": "0",
+      "Id": "0",
+      "Length": "0",
+      "Recipient": "null",
+      "Sender": "null",
+      "ShippingAddress": "new InstantDelivery.Model.AddressDto",
+      "Status": "InWarehouse",
+      "Weight": "0",
+      "Width": "0"
+    }
+  },
+  "InstantDelivery.Model.Packages.PackageEventDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Date": {
+        "type": "System.DateTime",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "EventType": {
+        "type": "InstantDelivery.Common.Enums.PackageEventType",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Date": "01/01/0001 00:00:00",
+      "EventType": "ReadyToPickFromSender"
+    }
+  },
+  "InstantDelivery.Model.Paging.PageQuery": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Filters": {
+        "type": "System.Collections.Generic.IDictionary<System.String, System.String>",
+        "get": true,
+        "set": "no",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "PageIndex": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "PageSize": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "SortDirection": {
+        "type": "System.Nullable<System.ComponentModel.ListSortDirection>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "SortProperty": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Filters": "0 items",
+      "PageIndex": "0",
+      "PageSize": "0",
+      "SortDirection": "null",
+      "SortProperty": "null"
+    }
+  },
+  "InstantDelivery.Model.Paging.PagedResult<TEntity>": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "PageCollection": {
+        "type": "System.Collections.Generic.IList<TEntity>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "PageCount": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ]
+  },
+  "InstantDelivery.Model.Statistics.CustomerPackageStatisticsDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "MonthStatistics": {
+        "type": "System.Collections.Generic.IList<InstantDelivery.Model.Statistics.MonthStatisticDto>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "WeekStatistics": {
+        "type": "System.Collections.Generic.IList<InstantDelivery.Model.Statistics.WeekStatisticDto>",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "MonthStatistics": "0 items",
+      "WeekStatistics": "0 items"
+    }
+  },
+  "InstantDelivery.Model.Statistics.FinancialStatisticsDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "TotalEmployeesSalaries": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "TotalPackagesValue": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "TotalTaxes": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "TotalEmployeesSalaries": "0",
+      "TotalPackagesValue": "0",
+      "TotalTaxes": "0"
+    }
+  },
+  "InstantDelivery.Model.Statistics.GeneralStatisticsDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "AllPackagesCount": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "AllVehiclesCount": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "AssignedPackages": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "EmployeesCount": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "UnassignedPackages": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "UnusedVehicles": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "UsedVehicles": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "AllPackagesCount": "0",
+      "AllVehiclesCount": "0",
+      "AssignedPackages": "0",
+      "EmployeesCount": "0",
+      "UnassignedPackages": "0",
+      "UnusedVehicles": "0",
+      "UsedVehicles": "0"
+    }
+  },
+  "InstantDelivery.Model.Statistics.MonthStatisticDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Cost": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Count": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Month": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Cost": "0",
+      "Count": "0",
+      "Month": "0"
+    }
+  },
+  "InstantDelivery.Model.Statistics.WeekStatisticDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Cost": {
+        "type": "System.Decimal",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Count": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Day": {
+        "type": "System.DayOfWeek",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Cost": "0",
+      "Count": "0",
+      "Day": "Sunday"
+    }
+  },
+  "InstantDelivery.Model.UserDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Email": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "FirstName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Id": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "LastName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Role": {
+        "type": "InstantDelivery.Common.Enums.Role",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "Newtonsoft.Json.JsonConverterAttribute(typeof(Newtonsoft.Json.Converters.StringEnumConverter))"
+        ]
+      },
+      "UserName": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Email": "null",
+      "FirstName": "null",
+      "Id": "null",
+      "LastName": "null",
+      "Role": "Admin",
+      "UserName": "null"
+    }
+  },
+  "InstantDelivery.Model.ValidationBase": {
+    "kind": "abstract class",
+    "base": "System.Object",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "Error": {
+        "type": "System.String",
+        "get": true,
+        "set": "no",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "protected new()",
+      "protected virtual System.String OnValidate(System.String propertyName)"
+    ]
+  },
+  "InstantDelivery.Model.VehicleModelDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "Brand": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Model": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Brand": "null",
+      "Id": "0",
+      "Model": "null"
+    }
+  },
+  "InstantDelivery.Model.Vehicles.AddVehicleDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "RegistrationNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "VehicleModelId": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "Error": "null",
+      "Id": "0",
+      "RegistrationNumber": "null",
+      "VehicleModelId": "0"
+    }
+  },
+  "InstantDelivery.Model.Vehicles.AddVehicleModelDto": {
+    "kind": "class",
+    "base": "InstantDelivery.Model.ValidationBase",
+    "interfaces": [
+      "System.ComponentModel.IDataErrorInfo"
+    ],
+    "attributes": [],
+    "properties": {
+      "AvailableSpaceX": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "AvailableSpaceY": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "AvailableSpaceZ": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Brand": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Model": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      },
+      "Payload": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": [
+          "System.ComponentModel.DataAnnotations.RegularExpressionAttribute(\"^[0-9]*$\", ErrorMessage = \"Wartość musi być liczbą całkowitą\")",
+          "System.ComponentModel.DataAnnotations.RequiredAttribute(ErrorMessage = \"To pole jest wymagane\")"
+        ]
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "AvailableSpaceX": "0",
+      "AvailableSpaceY": "0",
+      "AvailableSpaceZ": "0",
+      "Brand": "null",
+      "Error": "null",
+      "Model": "null",
+      "Payload": "0"
+    }
+  },
+  "InstantDelivery.Model.Vehicles.VehicleDto": {
+    "kind": "class",
+    "base": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "properties": {
+      "AvailableSpaceX": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "AvailableSpaceY": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "AvailableSpaceZ": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Brand": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Id": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "Model": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "Payload": {
+        "type": "System.Double",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      },
+      "RegistrationNumber": {
+        "type": "System.String",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": "Unknown",
+        "attributes": []
+      },
+      "VehicleModelId": {
+        "type": "System.Int32",
+        "get": true,
+        "set": "yes",
+        "required": false,
+        "nullable": null,
+        "attributes": []
+      }
+    },
+    "members": [
+      "new()"
+    ],
+    "defaults": {
+      "AvailableSpaceX": "0",
+      "AvailableSpaceY": "0",
+      "AvailableSpaceZ": "0",
+      "Brand": "null",
+      "Id": "0",
+      "Model": "null",
+      "Payload": "0",
+      "RegistrationNumber": "null",
+      "VehicleModelId": "0"
+    }
+  }
+}

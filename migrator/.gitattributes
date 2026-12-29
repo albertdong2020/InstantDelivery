@@ -1,0 +1,5 @@
+# 这些文件会进 Linux container：不许变成 CRLF
+*.sh   text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
+Dockerfile text eol=lf
