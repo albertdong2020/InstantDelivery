@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "userName": "lucjazyla",
+        "role": "Courier",
+        "firstName": "Łucja",
+        "lastName": "Żyła",
+        "email": null,
+        "id": "<ignored>"
+      }
+    ],
+    "pageCount": 99
+  }
+}

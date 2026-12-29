@@ -1,0 +1,444 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 13,
+        "firstName": "Witold",
+        "lastName": "Reid",
+        "packages": [
+          {
+            "id": 12,
+            "weight": 32.00,
+            "height": 50.0,
+            "width": 46.0,
+            "length": 34.0,
+            "cost": 174.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Powstańców Śląskich",
+              "number": "42",
+              "postalCode": "56-651",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 18,
+            "weight": 4.00,
+            "height": 43.0,
+            "width": 41.0,
+            "length": 49.0,
+            "cost": 764.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Solidarności",
+              "number": "9",
+              "postalCode": "47-349",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 39,
+            "weight": 68.00,
+            "height": 27.0,
+            "width": 23.0,
+            "length": 61.0,
+            "cost": 848.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Górczewska",
+              "number": "47",
+              "postalCode": "98-67",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 43,
+            "weight": 19.00,
+            "height": 69.0,
+            "width": 13.0,
+            "length": 16.0,
+            "cost": 73.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Górczewska",
+              "number": "14",
+              "postalCode": "34-232",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 46,
+            "weight": 60.00,
+            "height": 40.0,
+            "width": 62.0,
+            "length": 48.0,
+            "cost": 353.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Nowy Świat",
+              "number": "8",
+              "postalCode": "59-145",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 92,
+            "weight": 72.00,
+            "height": 68.0,
+            "width": 18.0,
+            "length": 36.0,
+            "cost": 934.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Emilii Plater",
+              "number": "28",
+              "postalCode": "82-607",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 112,
+            "weight": 30.00,
+            "height": 37.0,
+            "width": 67.0,
+            "length": 29.0,
+            "cost": 30.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Powstańców Śląskich",
+              "number": "10",
+              "postalCode": "89-984",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 142,
+            "weight": 39.00,
+            "height": 89.0,
+            "width": 65.0,
+            "length": 25.0,
+            "cost": 117.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Powstańców Śląskich",
+              "number": "23",
+              "postalCode": "38-251",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 144,
+            "weight": 58.00,
+            "height": 51.0,
+            "width": 1.0,
+            "length": 40.0,
+            "cost": 553.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Emilii Plater",
+              "number": "10",
+              "postalCode": "72-800",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 146,
+            "weight": 27.00,
+            "height": 77.0,
+            "width": 29.0,
+            "length": 21.0,
+            "cost": 370.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Waszyngtona",
+              "number": "40",
+              "postalCode": "74-819",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          }
+        ],
+        "error": null
+      },
+      {
+        "id": 11,
+        "firstName": "Britney",
+        "lastName": "Reid",
+        "packages": [
+          {
+            "id": 16,
+            "weight": 49.00,
+            "height": 79.0,
+            "width": 13.0,
+            "length": 66.0,
+            "cost": 442.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Solidarności",
+              "number": "36",
+              "postalCode": "43-896",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 37,
+            "weight": 39.00,
+            "height": 16.0,
+            "width": 44.0,
+            "length": 61.0,
+            "cost": 518.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Emilii Plater",
+              "number": "40",
+              "postalCode": "38-242",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 63,
+            "weight": 31.00,
+            "height": 57.0,
+            "width": 72.0,
+            "length": 11.0,
+            "cost": 821.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Puławska",
+              "number": "43",
+              "postalCode": "49-736",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 75,
+            "weight": 78.00,
+            "height": 62.0,
+            "width": 49.0,
+            "length": 87.0,
+            "cost": 175.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Grójecka",
+              "number": "7",
+              "postalCode": "67-286",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 84,
+            "weight": 17.00,
+            "height": 59.0,
+            "width": 63.0,
+            "length": 62.0,
+            "cost": 575.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Jagiellońska",
+              "number": "6",
+              "postalCode": "64-475",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 89,
+            "weight": 47.00,
+            "height": 30.0,
+            "width": 64.0,
+            "length": 5.0,
+            "cost": 473.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Powstańców Śląskich",
+              "number": "21",
+              "postalCode": "9-147",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 113,
+            "weight": 32.00,
+            "height": 65.0,
+            "width": 7.0,
+            "length": 72.0,
+            "cost": 791.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Nowy Świat",
+              "number": "39",
+              "postalCode": "7-405",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 114,
+            "weight": 22.00,
+            "height": 43.0,
+            "width": 32.0,
+            "length": 79.0,
+            "cost": 687.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Obozowa",
+              "number": "17",
+              "postalCode": "22-196",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 116,
+            "weight": 55.00,
+            "height": 41.0,
+            "width": 90.0,
+            "length": 68.0,
+            "cost": 748.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Nowy Świat",
+              "number": "28",
+              "postalCode": "32-414",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 135,
+            "weight": 6.00,
+            "height": 38.0,
+            "width": 46.0,
+            "length": 12.0,
+            "cost": 146.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Krakowska",
+              "number": "30",
+              "postalCode": "24-304",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          }
+        ],
+        "error": null
+      }
+    ],
+    "pageCount": 2
+  }
+}

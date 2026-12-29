@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 1,
+        "firstName": "Ted",
+        "gender": "Female",
+        "lastName": "Kolonko",
+        "dateOfBirth": "1989-04-16T00:00:00",
+        "phoneNumber": "761893961",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5691.00,
+        "hireDate": "2000-06-17T00:00:00",
+        "role": null,
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

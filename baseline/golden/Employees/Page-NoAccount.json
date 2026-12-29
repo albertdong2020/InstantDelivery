@@ -1,0 +1,68 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 46,
+        "firstName": "Bruno",
+        "gender": "Male",
+        "lastName": "Marx",
+        "dateOfBirth": "1969-02-27T00:00:00",
+        "phoneNumber": "756759811",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5782.00,
+        "hireDate": "2024-01-12T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 47,
+        "firstName": "Lisa",
+        "gender": "Male",
+        "lastName": "Tacikiewicz",
+        "dateOfBirth": "1978-02-10T00:00:00",
+        "phoneNumber": "759799773",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5670.00,
+        "hireDate": "1968-03-15T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 48,
+        "firstName": "Anastazja",
+        "gender": "Female",
+        "lastName": "Dorian",
+        "dateOfBirth": "1993-01-25T00:00:00",
+        "phoneNumber": "823811942",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5740.00,
+        "hireDate": "1953-04-10T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 49,
+        "firstName": "Norbert",
+        "gender": "Male",
+        "lastName": "Kolonko",
+        "dateOfBirth": "1974-02-20T00:00:00",
+        "phoneNumber": "917883995",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5169.00,
+        "hireDate": "1972-08-19T00:00:00",
+        "role": "Courier",
+        "error": null
+      }
+    ],
+    "pageCount": 20
+  }
+}

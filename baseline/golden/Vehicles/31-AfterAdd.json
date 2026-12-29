@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "id": 31,
+    "registrationNumber": "BASE001",
+    "vehicleModelId": 2,
+    "brand": "Ford",
+    "model": "Transit",
+    "payload": 408.0,
+    "availableSpaceX": 985.0,
+    "availableSpaceY": 433.0,
+    "availableSpaceZ": 159.0
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "userName": "adamnachtman",
+        "role": "AdministrativeEmployee",
+        "firstName": "Adam",
+        "lastName": "Nachtman",
+        "email": null,
+        "id": "0153a6f6-5e1d-44cd-8b0c-81b8720bb91b"
+      },
+      {
+        "userName": "brunostinson",
+        "role": "Courier",
+        "firstName": "Bruno",
+        "lastName": "Stinson",
+        "email": null,
+        "id": "023486f4-fe32-46bc-8eb8-98ce5abfb563"
+      },
+      {
+        "userName": "richardmucha",
+        "role": "Courier",
+        "firstName": "Richard",
+        "lastName": "Mucha",
+        "email": null,
+        "id": "02753945-bd43-40f6-9a45-256bf4052185"
+      },
+      {
+        "userName": "cezarygierczak",
+        "role": "Admin",
+        "firstName": "Cezary",
+        "lastName": "Gierczak",
+        "email": null,
+        "id": "08567ad5-236e-48cc-aac7-926538949406"
+      },
+      {
+        "userName": "witoldscherbatsky",
+        "role": "AdministrativeEmployee",
+        "firstName": "Witold",
+        "lastName": "Scherbatsky",
+        "email": null,
+        "id": "0df778e8-7d05-41fb-87ec-8144491bf179"
+      }
+    ],
+    "pageCount": 20
+  }
+}

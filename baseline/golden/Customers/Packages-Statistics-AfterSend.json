@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "monthStatistics": [
+      {
+        "month": "<ignored>",
+        "cost": 2.25,
+        "count": 2
+      }
+    ],
+    "weekStatistics": [
+      {
+        "day": "<ignored>",
+        "cost": 2.25,
+        "count": 2
+      }
+    ]
+  }
+}

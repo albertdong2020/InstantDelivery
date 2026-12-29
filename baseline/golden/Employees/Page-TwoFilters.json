@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 11,
+        "firstName": "Britney",
+        "gender": "Female",
+        "lastName": "Reid",
+        "dateOfBirth": "2016-03-28T00:00:00",
+        "phoneNumber": "713713747",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5456.00,
+        "hireDate": "2011-02-20T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 2,
+        "firstName": "Britney",
+        "gender": "Female",
+        "lastName": "Reid",
+        "dateOfBirth": "2016-03-19T00:00:00",
+        "phoneNumber": "837822923",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5292.00,
+        "hireDate": "1998-07-22T00:00:00",
+        "role": "Courier",
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

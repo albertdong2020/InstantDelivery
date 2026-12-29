@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "firstName": "Mateusz",
+    "lastName": "Spears",
+    "address": {
+      "city": "Gdańsk",
+      "street": "Nowy Świat",
+      "number": "1",
+      "postalCode": "00-342",
+      "state": "małopolskie",
+      "country": "Polska"
+    }
+  }
+}

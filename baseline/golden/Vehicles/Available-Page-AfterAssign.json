@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 2,
+        "registrationNumber": "WWW4056PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      },
+      {
+        "id": 3,
+        "registrationNumber": "WWW4043PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      }
+    ],
+    "pageCount": 15
+  }
+}

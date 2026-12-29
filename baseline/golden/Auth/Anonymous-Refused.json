@@ -1,0 +1,6 @@
+{
+  "status": 401,
+  "body": {
+    "message": "Authorization has been denied for this request."
+  }
+}

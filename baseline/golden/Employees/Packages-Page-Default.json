@@ -1,0 +1,297 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 1,
+        "firstName": "Ted",
+        "lastName": "Kolonko",
+        "packages": [
+          {
+            "id": 8,
+            "weight": 71.00,
+            "height": 24.0,
+            "width": 62.0,
+            "length": 4.0,
+            "cost": 463.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Obozowa",
+              "number": "36",
+              "postalCode": "49-401",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 21,
+            "weight": 30.00,
+            "height": 15.0,
+            "width": 37.0,
+            "length": 89.0,
+            "cost": 911.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Emilii Plater",
+              "number": "22",
+              "postalCode": "13-676",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 26,
+            "weight": 65.00,
+            "height": 74.0,
+            "width": 61.0,
+            "length": 12.0,
+            "cost": 381.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Krakowska",
+              "number": "19",
+              "postalCode": "92-308",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 42,
+            "weight": 14.00,
+            "height": 13.0,
+            "width": 41.0,
+            "length": 83.0,
+            "cost": 903.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Grójecka",
+              "number": "28",
+              "postalCode": "69-773",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 67,
+            "weight": 32.00,
+            "height": 6.0,
+            "width": 7.0,
+            "length": 35.0,
+            "cost": 682.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Górczewska",
+              "number": "34",
+              "postalCode": "62-295",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 69,
+            "weight": 2.00,
+            "height": 7.0,
+            "width": 63.0,
+            "length": 54.0,
+            "cost": 487.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Wilanowska",
+              "number": "21",
+              "postalCode": "6-454",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 74,
+            "weight": 88.00,
+            "height": 32.0,
+            "width": 1.0,
+            "length": 38.0,
+            "cost": 882.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Puławska",
+              "number": "44",
+              "postalCode": "71-255",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 132,
+            "weight": 67.00,
+            "height": 22.0,
+            "width": 58.0,
+            "length": 77.0,
+            "cost": 655.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Powstańców Śląskich",
+              "number": "14",
+              "postalCode": "27-501",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          }
+        ],
+        "error": null
+      },
+      {
+        "id": 2,
+        "firstName": "Britney",
+        "lastName": "Reid",
+        "packages": [
+          {
+            "id": 15,
+            "weight": 22.00,
+            "height": 15.0,
+            "width": 66.0,
+            "length": 67.0,
+            "cost": 761.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Nowy Świat",
+              "number": "8",
+              "postalCode": "57-735",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 31,
+            "weight": 36.00,
+            "height": 75.0,
+            "width": 19.0,
+            "length": 11.0,
+            "cost": 734.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Krakowska",
+              "number": "8",
+              "postalCode": "4-348",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 102,
+            "weight": 68.00,
+            "height": 62.0,
+            "width": 50.0,
+            "length": 14.0,
+            "cost": 306.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Wilanowska",
+              "number": "22",
+              "postalCode": "65-687",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 133,
+            "weight": 32.00,
+            "height": 43.0,
+            "width": 51.0,
+            "length": 77.0,
+            "cost": 116.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Krakowska",
+              "number": "44",
+              "postalCode": "40-504",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          },
+          {
+            "id": 147,
+            "weight": 61.00,
+            "height": 74.0,
+            "width": 59.0,
+            "length": 71.0,
+            "cost": 107.00,
+            "status": "InDelivery",
+            "employeeId": null,
+            "shippingAddress": {
+              "city": "Warszawa",
+              "street": "Aleja Waszyngtona",
+              "number": "10",
+              "postalCode": "42-605",
+              "state": "mazowieckie",
+              "country": "Polska"
+            },
+            "sender": null,
+            "recipient": null,
+            "error": null
+          }
+        ],
+        "error": null
+      }
+    ],
+    "pageCount": 25
+  }
+}

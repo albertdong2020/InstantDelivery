@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 16,
+        "registrationNumber": "WWW4070PL",
+        "vehicleModelId": 6,
+        "brand": "Opel",
+        "model": "Vectra",
+        "payload": 84.0,
+        "availableSpaceX": 438.0,
+        "availableSpaceY": 795.0,
+        "availableSpaceZ": 629.0
+      },
+      {
+        "id": 15,
+        "registrationNumber": "WWW4049PL",
+        "vehicleModelId": 6,
+        "brand": "Opel",
+        "model": "Vectra",
+        "payload": 84.0,
+        "availableSpaceX": 438.0,
+        "availableSpaceY": 795.0,
+        "availableSpaceZ": 629.0
+      },
+      {
+        "id": 14,
+        "registrationNumber": "WWW4040PL",
+        "vehicleModelId": 6,
+        "brand": "Opel",
+        "model": "Vectra",
+        "payload": 84.0,
+        "availableSpaceX": 438.0,
+        "availableSpaceY": 795.0,
+        "availableSpaceZ": 629.0
+      }
+    ],
+    "pageCount": 1
+  }
+}

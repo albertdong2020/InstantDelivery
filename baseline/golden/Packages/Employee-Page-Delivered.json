@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 8,
+        "weight": 71.00,
+        "height": 24.0,
+        "width": 62.0,
+        "length": 4.0,
+        "cost": 463.00,
+        "status": "Delivered",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Obozowa",
+          "number": "36",
+          "postalCode": "49-401",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

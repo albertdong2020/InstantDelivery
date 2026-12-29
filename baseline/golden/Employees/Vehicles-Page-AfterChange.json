@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 1,
+        "firstName": "Ted",
+        "lastName": "Kolonko",
+        "vehicle": {
+          "id": 17,
+          "registrationNumber": "WWW4075PL",
+          "vehicleModelId": 7,
+          "brand": "Fiat",
+          "model": "Punto",
+          "payload": 665.0,
+          "availableSpaceX": 264.0,
+          "availableSpaceY": 181.0,
+          "availableSpaceZ": 682.0
+        },
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

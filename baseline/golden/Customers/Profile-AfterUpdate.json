@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "firstName": "Łucja",
+    "lastName": "Baseline",
+    "rankDescription": "Początkujący",
+    "gender": "Male",
+    "dateOfBirth": "1966-01-02T00:00:00",
+    "phoneNumber": "700800900",
+    "address": {
+      "city": "Łódź",
+      "street": "Piotrkowska",
+      "number": "1",
+      "postalCode": "90-001",
+      "state": "łódzkie",
+      "country": "Polska"
+    }
+  }
+}

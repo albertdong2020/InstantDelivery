@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 149,
+        "weight": 73.00,
+        "height": 65.0,
+        "width": 59.0,
+        "length": 72.0,
+        "cost": 52.00,
+        "status": "InDelivery",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Aleja Solidarności",
+          "number": "13",
+          "postalCode": "2-407",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 148,
+        "weight": 25.00,
+        "height": 16.0,
+        "width": 26.0,
+        "length": 82.0,
+        "cost": 647.00,
+        "status": "InDelivery",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Aleja Solidarności",
+          "number": "2",
+          "postalCode": "9-62",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 147,
+        "weight": 61.00,
+        "height": 74.0,
+        "width": 59.0,
+        "length": 71.0,
+        "cost": 107.00,
+        "status": "InDelivery",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Aleja Waszyngtona",
+          "number": "10",
+          "postalCode": "42-605",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      }
+    ],
+    "pageCount": 48
+  }
+}

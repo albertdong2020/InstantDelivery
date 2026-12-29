@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "date": "<ignored>",
+      "eventType": "NoticeLeft"
+    },
+    {
+      "date": "<ignored>",
+      "eventType": "HandedToCourier"
+    },
+    {
+      "date": "<ignored>",
+      "eventType": "RegisteredInWarehouse"
+    }
+  ]
+}

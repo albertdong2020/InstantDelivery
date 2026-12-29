@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "userName": "admin",
+        "role": "Admin",
+        "firstName": "Anna",
+        "lastName": "Ellen",
+        "email": null,
+        "id": "9c569519-ad41-4080-bbf7-428153aed1f2"
+      },
+      {
+        "userName": "adriandorian",
+        "role": "Courier",
+        "firstName": "Adrian",
+        "lastName": "Dorian",
+        "email": null,
+        "id": "6a69e523-63ef-4428-9c38-b90d722175d0"
+      },
+      {
+        "userName": "adrianspears",
+        "role": "Admin",
+        "firstName": "Adrian",
+        "lastName": "Spears",
+        "email": null,
+        "id": "d22a4f4f-e8d7-4fed-b7c1-a9a548866d3e"
+      },
+      {
+        "userName": "anastazjadorian",
+        "role": "Courier",
+        "firstName": "Anastazja",
+        "lastName": "Dorian",
+        "email": null,
+        "id": "2c23ec3f-7e3b-4d5b-8274-d45ecc6e168b"
+      },
+      {
+        "userName": "annaerickson",
+        "role": "Courier",
+        "firstName": "Anna",
+        "lastName": "Erickson",
+        "email": null,
+        "id": "22f35680-e4d7-4de9-a24b-767cbbc25554"
+      }
+    ],
+    "pageCount": 20
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 2,
+        "registrationNumber": "WWW4056PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      },
+      {
+        "id": 8,
+        "registrationNumber": "WWW4050PL",
+        "vehicleModelId": 4,
+        "brand": "Toyota",
+        "model": "Yaris",
+        "payload": 640.0,
+        "availableSpaceX": 508.0,
+        "availableSpaceY": 975.0,
+        "availableSpaceZ": 849.0
+      },
+      {
+        "id": 11,
+        "registrationNumber": "WWW4051PL",
+        "vehicleModelId": 5,
+        "brand": "Mercedez",
+        "model": "Benz",
+        "payload": 519.0,
+        "availableSpaceX": 70.0,
+        "availableSpaceY": 995.0,
+        "availableSpaceZ": 976.0
+      }
+    ],
+    "pageCount": 1
+  }
+}

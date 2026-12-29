@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "body": {
+    "message": "The request is invalid.",
+    "modelState": {
+      "package.Weight": [
+        "Paczka posiada niedopuszczalną wagę"
+      ]
+    }
+  }
+}

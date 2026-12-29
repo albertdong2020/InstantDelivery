@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 156,
+        "weight": 55.00,
+        "height": 60.0,
+        "width": 27.0,
+        "length": 42.0,
+        "cost": 854.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Ostrobramska",
+          "number": "26",
+          "postalCode": "28-231",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 155,
+        "weight": 18.00,
+        "height": 48.0,
+        "width": 9.0,
+        "length": 28.0,
+        "cost": 521.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Grójecka",
+          "number": "36",
+          "postalCode": "39-475",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 154,
+        "weight": 38.00,
+        "height": 10.0,
+        "width": 39.0,
+        "length": 34.0,
+        "cost": 464.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Jagiellońska",
+          "number": "16",
+          "postalCode": "65-321",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      }
+    ],
+    "pageCount": 4
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 59,
+        "weight": 31.00,
+        "height": 64.0,
+        "width": 68.0,
+        "length": 34.0,
+        "cost": 649.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Nowy Świat",
+          "number": "35",
+          "postalCode": "38-943",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 64,
+        "weight": 73.00,
+        "height": 10.0,
+        "width": 76.0,
+        "length": 44.0,
+        "cost": 470.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Koszykowa",
+          "number": "41",
+          "postalCode": "99-161",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 71,
+        "weight": 36.00,
+        "height": 81.0,
+        "width": 15.0,
+        "length": 78.0,
+        "cost": 653.00,
+        "status": "InWarehouse",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Aleja Krakowska",
+          "number": "29",
+          "postalCode": "61-405",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      }
+    ],
+    "pageCount": 20
+  }
+}

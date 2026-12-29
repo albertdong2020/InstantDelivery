@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "body": {
+    "message": "The request is invalid.",
+    "modelState": {
+      "dto.LastName": [
+        "The LastName field is required."
+      ]
+    }
+  }
+}

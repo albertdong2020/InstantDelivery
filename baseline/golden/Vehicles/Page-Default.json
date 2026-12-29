@@ -1,0 +1,63 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 1,
+        "registrationNumber": "WWW4026PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      },
+      {
+        "id": 2,
+        "registrationNumber": "WWW4056PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      },
+      {
+        "id": 3,
+        "registrationNumber": "WWW4043PL",
+        "vehicleModelId": 1,
+        "brand": "Opel",
+        "model": "Astra",
+        "payload": 40.0,
+        "availableSpaceX": 95.0,
+        "availableSpaceY": 629.0,
+        "availableSpaceZ": 308.0
+      },
+      {
+        "id": 4,
+        "registrationNumber": "WWW4000PL",
+        "vehicleModelId": 2,
+        "brand": "Ford",
+        "model": "Transit",
+        "payload": 408.0,
+        "availableSpaceX": 985.0,
+        "availableSpaceY": 433.0,
+        "availableSpaceZ": 159.0
+      },
+      {
+        "id": 5,
+        "registrationNumber": "WWW4070PL",
+        "vehicleModelId": 3,
+        "brand": "Audi",
+        "model": "A4",
+        "payload": 409.0,
+        "availableSpaceX": 207.0,
+        "availableSpaceY": 29.0,
+        "availableSpaceZ": 731.0
+      }
+    ],
+    "pageCount": 6
+  }
+}

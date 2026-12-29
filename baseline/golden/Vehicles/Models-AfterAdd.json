@@ -1,0 +1,104 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "brand": "Opel",
+      "model": "Astra",
+      "payload": 40.0,
+      "availableSpaceX": 95.0,
+      "availableSpaceY": 629.0,
+      "availableSpaceZ": 308.0,
+      "id": 1
+    },
+    {
+      "brand": "Ford",
+      "model": "Transit",
+      "payload": 408.0,
+      "availableSpaceX": 985.0,
+      "availableSpaceY": 433.0,
+      "availableSpaceZ": 159.0,
+      "id": 2
+    },
+    {
+      "brand": "Audi",
+      "model": "A4",
+      "payload": 409.0,
+      "availableSpaceX": 207.0,
+      "availableSpaceY": 29.0,
+      "availableSpaceZ": 731.0,
+      "id": 3
+    },
+    {
+      "brand": "Toyota",
+      "model": "Yaris",
+      "payload": 640.0,
+      "availableSpaceX": 508.0,
+      "availableSpaceY": 975.0,
+      "availableSpaceZ": 849.0,
+      "id": 4
+    },
+    {
+      "brand": "Mercedez",
+      "model": "Benz",
+      "payload": 519.0,
+      "availableSpaceX": 70.0,
+      "availableSpaceY": 995.0,
+      "availableSpaceZ": 976.0,
+      "id": 5
+    },
+    {
+      "brand": "Opel",
+      "model": "Vectra",
+      "payload": 84.0,
+      "availableSpaceX": 438.0,
+      "availableSpaceY": 795.0,
+      "availableSpaceZ": 629.0,
+      "id": 6
+    },
+    {
+      "brand": "Fiat",
+      "model": "Punto",
+      "payload": 665.0,
+      "availableSpaceX": 264.0,
+      "availableSpaceY": 181.0,
+      "availableSpaceZ": 682.0,
+      "id": 7
+    },
+    {
+      "brand": "Audi",
+      "model": "A6",
+      "payload": 261.0,
+      "availableSpaceX": 139.0,
+      "availableSpaceY": 728.0,
+      "availableSpaceZ": 705.0,
+      "id": 8
+    },
+    {
+      "brand": "Toyota",
+      "model": "Corolla",
+      "payload": 501.0,
+      "availableSpaceX": 135.0,
+      "availableSpaceY": 686.0,
+      "availableSpaceZ": 241.0,
+      "id": 9
+    },
+    {
+      "brand": "Mercedes",
+      "model": "Classic",
+      "payload": 665.0,
+      "availableSpaceX": 747.0,
+      "availableSpaceY": 89.0,
+      "availableSpaceZ": 411.0,
+      "id": 10
+    },
+    {
+      "brand": "Baseline",
+      "model": "Test-1",
+      "payload": 1200.0,
+      "availableSpaceX": 2.0,
+      "availableSpaceY": 1.5,
+      "availableSpaceZ": 1.8,
+      "id": 11
+    }
+  ]
+}

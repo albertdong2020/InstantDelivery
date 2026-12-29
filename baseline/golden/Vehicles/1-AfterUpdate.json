@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "id": 1,
+    "registrationNumber": "BASE002",
+    "vehicleModelId": 1,
+    "brand": "Baseline",
+    "model": "Edited",
+    "payload": 55.0,
+    "availableSpaceX": 1.0,
+    "availableSpaceY": 2.0,
+    "availableSpaceZ": 3.0
+  }
+}

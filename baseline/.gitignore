@@ -1,0 +1,8 @@
+# The root .gitignore drops **/packages/* (NuGet). On Windows that also
+# matches golden/Packages/, so take the golden files back in.
+!golden/Packages/
+!golden/Packages/*.json
+
+# Test answers from a failed verify run; never commit them.
+# Keep this rule last: it must win over the line above.
+golden/**/*.actual.json

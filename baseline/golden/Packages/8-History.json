@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "date": "2026-12-29T04:55:15.113",
+      "eventType": "HandedToCourier"
+    },
+    {
+      "date": "2026-12-29T04:55:14.007",
+      "eventType": "RegisteredInWarehouse"
+    }
+  ]
+}

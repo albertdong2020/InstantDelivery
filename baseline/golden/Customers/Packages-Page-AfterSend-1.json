@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "statusDescription": "U klienta",
+        "id": 202,
+        "weight": 3.00,
+        "height": 10.0,
+        "width": 20.0,
+        "length": 30.0,
+        "cost": 1.35,
+        "status": "AtClientsLocation",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Łódź",
+          "street": "Piotrkowska",
+          "number": "1",
+          "postalCode": "90-001",
+          "state": "łódzkie",
+          "country": "Polska"
+        },
+        "sender": "Baseline Sender",
+        "recipient": "Baseline Recipient",
+        "error": null
+      }
+    ],
+    "pageCount": 2
+  }
+}

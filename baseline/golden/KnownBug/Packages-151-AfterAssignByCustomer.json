@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "id": 151,
+    "weight": 86.00,
+    "height": 12.0,
+    "width": 12.0,
+    "length": 82.0,
+    "cost": 668.00,
+    "status": "InDelivery",
+    "employeeId": null,
+    "shippingAddress": {
+      "city": "Warszawa",
+      "street": "Emilii Plater",
+      "number": "29",
+      "postalCode": "77-629",
+      "state": "mazowieckie",
+      "country": "Polska"
+    },
+    "sender": null,
+    "recipient": null,
+    "error": null
+  }
+}

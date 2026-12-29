@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "employeesCount": 100,
+    "allVehiclesCount": 30,
+    "allPackagesCount": 200,
+    "assignedPackages": 142,
+    "unassignedPackages": 58,
+    "usedVehicles": 0,
+    "unusedVehicles": 30
+  }
+}

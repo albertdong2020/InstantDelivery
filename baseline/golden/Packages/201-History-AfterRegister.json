@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "date": "<ignored>",
+      "eventType": "RegisteredInWarehouse"
+    }
+  ]
+}

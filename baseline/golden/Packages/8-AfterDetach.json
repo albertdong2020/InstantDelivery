@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "id": 8,
+    "weight": 71.00,
+    "height": 24.0,
+    "width": 62.0,
+    "length": 4.0,
+    "cost": 463.00,
+    "status": "NoticeLeft",
+    "employeeId": null,
+    "shippingAddress": {
+      "city": "Warszawa",
+      "street": "Obozowa",
+      "number": "36",
+      "postalCode": "49-401",
+      "state": "mazowieckie",
+      "country": "Polska"
+    },
+    "sender": null,
+    "recipient": null,
+    "error": null
+  }
+}

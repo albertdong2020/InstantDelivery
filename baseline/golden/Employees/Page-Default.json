@@ -1,0 +1,83 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 1,
+        "firstName": "Ted",
+        "gender": "Female",
+        "lastName": "Kolonko",
+        "dateOfBirth": "1989-04-16T00:00:00",
+        "phoneNumber": "761893961",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5691.00,
+        "hireDate": "2000-06-17T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 2,
+        "firstName": "Britney",
+        "gender": "Female",
+        "lastName": "Reid",
+        "dateOfBirth": "2016-03-19T00:00:00",
+        "phoneNumber": "837822923",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5292.00,
+        "hireDate": "1998-07-22T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 3,
+        "firstName": "Marshall",
+        "gender": "Female",
+        "lastName": "Rozrabiaka",
+        "dateOfBirth": "2023-06-20T00:00:00",
+        "phoneNumber": "845767966",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5515.00,
+        "hireDate": "1971-10-15T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 4,
+        "firstName": "Denis",
+        "gender": "Male",
+        "lastName": "Spears",
+        "dateOfBirth": "2024-01-29T00:00:00",
+        "phoneNumber": "897782980",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5250.00,
+        "hireDate": "2011-07-17T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 5,
+        "firstName": "Dorota",
+        "gender": "Female",
+        "lastName": "Andrzejewski",
+        "dateOfBirth": "2009-02-19T00:00:00",
+        "phoneNumber": "801990825",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5715.00,
+        "hireDate": "1959-03-31T00:00:00",
+        "role": "Courier",
+        "error": null
+      }
+    ],
+    "pageCount": 20
+  }
+}

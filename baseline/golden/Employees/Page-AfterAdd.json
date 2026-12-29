@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 101,
+        "firstName": "Łucja",
+        "gender": "Female",
+        "lastName": "Żyła",
+        "dateOfBirth": "1990-05-17T00:00:00",
+        "phoneNumber": "700800900",
+        "email": null,
+        "pesel": "90051700000",
+        "comments": "Baseline",
+        "salary": 4321.50,
+        "hireDate": "2020-02-03T00:00:00",
+        "role": "Courier",
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 5,
+        "firstName": "Dorota",
+        "gender": "Female",
+        "lastName": "Andrzejewski",
+        "dateOfBirth": "2009-02-19T00:00:00",
+        "phoneNumber": "801990825",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5715.00,
+        "hireDate": "1959-03-31T00:00:00",
+        "role": "Courier",
+        "error": null
+      },
+      {
+        "id": 53,
+        "firstName": "Mariusz",
+        "gender": "Female",
+        "lastName": "Andrzejewski",
+        "dateOfBirth": "1952-06-08T00:00:00",
+        "phoneNumber": "979857759",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5854.00,
+        "hireDate": "1988-04-03T00:00:00",
+        "role": "AdministrativeEmployee",
+        "error": null
+      },
+      {
+        "id": 96,
+        "firstName": "Adam",
+        "gender": "Male",
+        "lastName": "Andrzejewski",
+        "dateOfBirth": "1991-09-19T00:00:00",
+        "phoneNumber": "913817854",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5730.00,
+        "hireDate": "2016-11-05T00:00:00",
+        "role": "Admin",
+        "error": null
+      },
+      {
+        "id": 77,
+        "firstName": "Bruno",
+        "gender": "Male",
+        "lastName": "Aldrin",
+        "dateOfBirth": "1984-07-08T00:00:00",
+        "phoneNumber": "783992909",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5364.00,
+        "hireDate": "2018-12-15T00:00:00",
+        "role": "AdministrativeEmployee",
+        "error": null
+      },
+      {
+        "id": 37,
+        "firstName": "Łukasz",
+        "gender": "Female",
+        "lastName": "Aldrin",
+        "dateOfBirth": "2008-09-05T00:00:00",
+        "phoneNumber": "738775814",
+        "email": null,
+        "pesel": null,
+        "comments": null,
+        "salary": 5638.00,
+        "hireDate": "2010-07-08T00:00:00",
+        "role": "Courier",
+        "error": null
+      }
+    ],
+    "pageCount": 1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "body": {
+    "pageCollection": [
+      {
+        "id": 132,
+        "weight": 67.00,
+        "height": 22.0,
+        "width": 58.0,
+        "length": 77.0,
+        "cost": 655.00,
+        "status": "InDelivery",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Powstańców Śląskich",
+          "number": "14",
+          "postalCode": "27-501",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      },
+      {
+        "id": 74,
+        "weight": 88.00,
+        "height": 32.0,
+        "width": 1.0,
+        "length": 38.0,
+        "cost": 882.00,
+        "status": "InDelivery",
+        "employeeId": null,
+        "shippingAddress": {
+          "city": "Warszawa",
+          "street": "Puławska",
+          "number": "44",
+          "postalCode": "71-255",
+          "state": "mazowieckie",
+          "country": "Polska"
+        },
+        "sender": null,
+        "recipient": null,
+        "error": null
+      }
+    ],
+    "pageCount": 4
+  }
+}
