@@ -3,31 +3,43 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
+using InstantDelivery.Api.Email;
+using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Mapping;
 using InstantDelivery.Api.Paging;
 using InstantDelivery.Common.Enums;
+using InstantDelivery.Common.Extensions;
 using InstantDelivery.Domain;
 using InstantDelivery.Domain.Entities;
 using InstantDelivery.Domain.Extensions;
 using InstantDelivery.Model.Employees;
 using InstantDelivery.Model.Paging;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace InstantDelivery.Api.Controllers
 {
     /// <summary>
-    /// 员工：只迁了 5 个只读端点。写操作在批 6。
+    /// 员工：读（5 个只读端点）和写（新增、改、删、换车）。
     /// </summary>
     [Authorize]
     [Route("Employees")]
     public class EmployeesController : ControllerBase
     {
         private readonly InstantDeliveryContext _context;
+        private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly RegistrationMailer _mailer;
 
-        public EmployeesController(InstantDeliveryContext context)
+        public EmployeesController(InstantDeliveryContext context, IPasswordHasher<User> passwordHasher,
+            RegistrationMailer mailer)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
+            _mailer = mailer;
         }
 
         [HttpGet("LoggedCourierData")]
@@ -120,6 +132,148 @@ namespace InstantDelivery.Api.Controllers
             var employees = ApplyFilters(GetAllCouriers(), firstName, lastName, email);
             var dtos = employees.Select(EmployeeMapping.ToVehiclesDto);
             return Ok(PagingHelper.GetPagedResult(dtos, query));
+        }
+
+        /// <summary>
+        /// 添加员工。账号和员工在同一次 SaveChanges 里写入（EF 在一个事务里提交），要么都有，要么都没有。
+        /// 登录名、密码的规则照老的：名+姓小写、去掉国家字符，重名加数字；密码 15 位随机。
+        /// 邮件在保存之后发（和老代码一样：发送失败时员工已经保存，返回 500）。
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] EmployeeAddDto newEmployee)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ApiResults.Empty(400);
+            }
+            var employee = new Employee();
+            CopyFields(newEmployee, employee);
+            employee.MotherName = newEmployee.MotherName;
+            employee.FatherName = newEmployee.FatherName;
+
+            var userName = GenerateUserName(employee);
+            if (_context.Users.Any(u => u.UserName == userName))
+            {
+                return ApiResults.Empty(400);
+            }
+            var password = RandomString(15);
+            // 角色找不到（包括没有传角色）时抛异常 → 500，和老代码一样；但这时什么都没写。
+            var roleName = newEmployee.Role?.ToString() ?? string.Empty;
+            var role = _context.Roles.Single(r => r.Name == roleName);
+
+            var user = new InstantDelivery.Domain.Entities.User
+            {
+                UserName = userName,
+                SecurityStamp = Guid.NewGuid().ToString(),
+            };
+            user.PasswordHash = _passwordHasher.HashPassword(user, password);
+            user.Roles.Add(new AccountUserRole { RoleId = role.Id });
+            employee.User = user;
+            _context.Employees.Add(employee);
+            await _context.SaveChangesAsync();
+
+            await _mailer.SendRegistrationAsync(employee, userName, password);
+            return Ok(employee.Id);
+        }
+
+        /// <summary>
+        /// 改员工。不校验（照录的 bug），也不改角色。
+        /// </summary>
+        [HttpPut]
+        public IActionResult Put([FromBody] EmployeeDto employee)
+        {
+            var oldEmployee = _context.Employees.Find(employee.Id);
+            if (oldEmployee == null)
+            {
+                return NotFound();
+            }
+            CopyFields(employee, oldEmployee);
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>
+        /// 删员工。手上“配送中”的包裹改回“在仓库”（要先 Include 包裹，没有 lazy loading）。账号保留。
+        /// </summary>
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            var employee = _context.Employees
+                .Include(e => e.Packages)
+                .SingleOrDefault(e => e.Id == id);
+            if (employee == null)
+            {
+                return NotFound();
+            }
+            foreach (var package in employee.Packages.Where(p => p.Status == PackageStatus.InDelivery))
+            {
+                package.Status = PackageStatus.InWarehouse;
+            }
+            _context.Employees.Remove(employee);
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>
+        /// 换车（要先 Include 原来的车）。传了不存在的车时，Find 得到 null，员工的车被收走（照录的 bug）。
+        /// 没传车（空）也是收走。
+        /// </summary>
+        [HttpPost("ChangeVehicle")]
+        public IActionResult ChangeVehicle(int employeeId, int? vehicleId = null)
+        {
+            var owner = _context.Employees
+                .Include(e => e.Vehicle)
+                .FirstOrDefault(e => e.Id == employeeId);
+            if (owner == null)
+            {
+                return NotFound();
+            }
+            owner.Vehicle = vehicleId.HasValue ? _context.Vehicles.Find(vehicleId.Value) : null;
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>照老的 AutoMapper（Employee ⇄ EmployeeDto）复制字段；角色不复制（Employee 上没有）。</summary>
+        private static void CopyFields(EmployeeDto source, Employee target)
+        {
+            target.Id = source.Id;
+            target.FirstName = source.FirstName;
+            target.Gender = source.Gender;
+            target.LastName = source.LastName;
+            target.DateOfBirth = source.DateOfBirth;
+            target.PhoneNumber = source.PhoneNumber;
+            target.Email = source.Email;
+            target.Pesel = source.Pesel;
+            target.Comments = source.Comments;
+            target.Salary = source.Salary;
+            target.HireDate = source.HireDate;
+        }
+
+        private static string RandomString(int length)
+        {
+            const string valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@";
+            var chars = new char[length];
+            for (var i = 0; i < length; i++)
+            {
+                chars[i] = valid[RandomNumberGenerator.GetInt32(valid.Length)];
+            }
+            return new string(chars);
+        }
+
+        /// <summary>照老的 GenerateUserName：名+姓小写、去掉国家字符；已有同名则加数字 1, 2, …</summary>
+        private string GenerateUserName(Employee employee)
+        {
+            var username = (employee.FirstName + employee.LastName).ToLower().ReplaceNationalCharacters();
+            if (_context.Users.Any(u => u.UserName == username))
+            {
+                var i = 1;
+                while (_context.Users.Any(u => u.UserName == username + i))
+                {
+                    i++;
+                }
+                username = username + i;
+            }
+            return username;
         }
 
         private static IQueryable<Employee> ApplyFilters(IQueryable<Employee> source, string firstName,
