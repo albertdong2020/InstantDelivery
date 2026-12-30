@@ -1,5 +1,11 @@
+using System.IO;
+using System.Globalization;
+using System;
 using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using InstantDelivery.Api.Email;
+using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Mapping;
 using InstantDelivery.Api.Paging;
 using InstantDelivery.Api.Pricing;
@@ -11,11 +17,13 @@ using InstantDelivery.Model.Packages;
 using InstantDelivery.Model.Paging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace InstantDelivery.Api.Controllers
 {
     /// <summary>
-    /// 包裹的只读端点（批 5）。写操作（Register、MarkAsDelivered、Assign 等）在以后各批。
+    /// 包裹端点。读的端点（批 5）和写的端点（批 7：Register、Assign、MarkAsDelivered、
+    /// DetachPackageFromEmployee、Delete、AvailableEmployees/Page）都在这里。
     /// 类上是 [Authorize]，只有 Cost 和 {id}/History 是匿名可调的。
     /// </summary>
     [Authorize]
@@ -24,11 +32,14 @@ namespace InstantDelivery.Api.Controllers
     {
         private readonly InstantDeliveryContext _context;
         private readonly IPricingStrategy _pricingStrategy;
+        private readonly AssignedPackageMailer _mailer;
 
-        public PackagesController(InstantDeliveryContext context, IPricingStrategy pricingStrategy)
+        public PackagesController(InstantDeliveryContext context, IPricingStrategy pricingStrategy,
+            AssignedPackageMailer mailer)
         {
             _context = context;
             _pricingStrategy = pricingStrategy;
+            _mailer = mailer;
         }
 
         [HttpGet("{id}")]
@@ -126,6 +137,180 @@ namespace InstantDelivery.Api.Controllers
             return Ok(_pricingStrategy.GetCost(package));
         }
 
+        /// <summary>
+        /// 登记包裹：状态固定为 InWarehouse，费用由服务端算，Id 由数据库给。
+        /// 校验不过是 400 和空正文。
+        /// </summary>
+        [HttpPost("Register")]
+        public IActionResult Register([FromBody] PackageDto package)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ApiResults.Empty(400);
+            }
+            package.Status = PackageStatus.InWarehouse;
+            package.Cost = _pricingStrategy.GetCost(package);
+            var newPackage = new Package
+            {
+                Weight = package.Weight,
+                Height = package.Height,
+                Width = package.Width,
+                Length = package.Length,
+                Cost = package.Cost,
+                Status = package.Status,
+                Sender = package.Sender,
+                Recipient = package.Recipient,
+                ShippingAddress = new Address
+                {
+                    City = package.ShippingAddress?.City,
+                    Street = package.ShippingAddress?.Street,
+                    Number = package.ShippingAddress?.Number,
+                    PostalCode = package.ShippingAddress?.PostalCode,
+                    State = package.ShippingAddress?.State,
+                    Country = package.ShippingAddress?.Country,
+                },
+            };
+            _context.Packages.Add(newPackage);
+            _context.PackageEvents.Add(new PackageEvent
+            {
+                EventType = PackageEventType.RegisteredInWarehouse,
+                Package = newPackage,
+            });
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>
+        /// 把包裹交给员工（正文是员工编号）。包裹或员工不存在时老代码是 500（照录），什么都不存。
+        /// 保存后给员工发邮件（收件地址为空就不发）。
+        /// </summary>
+        [BufferRequestBody]
+        [HttpPost("Assign/{packageId:int}")]
+        public async Task<IActionResult> AssignPackage(int packageId)
+        {
+            var employeeId = await ReadNumberBodyAsync();
+            var package = _context.Packages.Find(packageId);
+            var employee = _context.Employees
+                .Include(e => e.Packages)
+                .FirstOrDefault(e => e.Id == employeeId);
+            if (package == null || employee == null)
+            {
+                // 照录老代码：老的直接用 null，抛空引用异常，框架回 500；这里明确抛出，效果相同。
+                throw new InvalidOperationException("包裹或员工不存在（老代码在这里是 500，照录）。");
+            }
+            package.Status = PackageStatus.InDelivery;
+            employee.Packages.Add(package);
+            _context.PackageEvents.Add(new PackageEvent
+            {
+                Employee = employee,
+                Package = package,
+                EventType = PackageEventType.HandedToCourier,
+            });
+            _context.SaveChanges();
+            await _mailer.SendAssignedAsync(employee);
+            return Ok();
+        }
+
+        /// <summary>
+        /// 没有负责人：400，状态不保存。包裹不存在：404。
+        /// 正文是包裹编号。
+        /// </summary>
+        [BufferRequestBody]
+        [HttpPost("MarkAsDelivered")]
+        public async Task<IActionResult> MarkAsDelivered()
+        {
+            var packageId = await ReadNumberBodyAsync();
+            var package = _context.Packages.Find(packageId);
+            if (package == null)
+            {
+                return NotFound();
+            }
+            var owner = _context.Employees
+                .Include(e => e.Packages)
+                .FirstOrDefault(e => e.Packages.Any(p => p.Id == package.Id));
+            if (owner == null)
+            {
+                return ApiResults.Empty(400);
+            }
+            package.Status = PackageStatus.Delivered;
+            _context.PackageEvents.Add(new PackageEvent
+            {
+                Package = package,
+                Employee = owner,
+                EventType = PackageEventType.Delivered,
+            });
+            owner.Packages.Remove(package);
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>
+        /// 员工的包裹里要有 Vehicle，载重加上这件包裹不超过车的 Payload。
+        /// 照录老代码的 bug：手上没有别的包裹的员工不出现。
+        /// 老代码里 SQL 的 SUM 对空集合是 NULL，比较不成立，所以没有别的包裹的员工被排除了。
+        /// EF Core 的 Sum 对空集合是 0，会把他们放进来，所以这里明确要求“至少有一个别的包裹”。
+        /// </summary>
+        [HttpGet("AvailableEmployees/Page")]
+        public IActionResult GetAvailableEmployeesPage(int packageId, [FromQuery] PageQuery query)
+        {
+            var package = _context.Packages.Find(packageId);
+            var employees = _context.Employees
+                .Where(e => e.Vehicle != null
+                    && e.Packages.Any(p => p.Id != packageId) // 照录：没有别的包裹就不出现
+                    && (double)(e.Packages.Where(p => p.Id != packageId).Sum(p => p.Weight) + package.Weight)
+                        < e.Vehicle.VehicleModel.Payload)
+                .Select(EmployeeMapping.ToDto);
+            return Ok(PagingHelper.GetPagedResult(employees, query));
+        }
+
+        /// <summary>
+        /// 删除包裹。不写 PackageHistory（老代码也不写）。
+        /// </summary>
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            var package = _context.Packages.Find(id);
+            if (package == null)
+            {
+                return NotFound();
+            }
+            _context.Packages.Remove(package);
+            _context.SaveChanges();
+            return Ok();
+        }
+
+        /// <summary>
+        /// 员工交还包裹（正文是包裹编号）。包裹不存在、或者没有员工持有：404。
+        /// </summary>
+        [BufferRequestBody]
+        [HttpPost("DetachPackageFromEmployee")]
+        public async Task<IActionResult> DetachPackageFromEmployee()
+        {
+            var packageId = await ReadNumberBodyAsync();
+            var package = _context.Packages.Find(packageId);
+            if (package == null)
+            {
+                return NotFound();
+            }
+            var employee = _context.Employees
+                .Include(e => e.Packages)
+                .FirstOrDefault(e => e.Packages.Any(p => p.Id == packageId));
+            if (employee == null)
+            {
+                return NotFound();
+            }
+            employee.Packages.Remove(package);
+            package.Status = PackageStatus.NoticeLeft;
+            _context.PackageEvents.Add(new PackageEvent
+            {
+                Employee = employee,
+                Package = package,
+                EventType = PackageEventType.NoticeLeft,
+            });
+            _context.SaveChanges();
+            return Ok();
+        }
+
         private IQueryable<Package> PackagesOfEmployee(int employeeId)
         {
             return _context.Employees
@@ -157,6 +342,22 @@ namespace InstantDelivery.Api.Controllers
                 result = result.Where(p => p.Status == PackageStatus.ToPickUp);
             }
             return result;
+        }
+
+        /// <summary>
+        /// 正文只有一个数字。老的桌面客户端发表单（"=5"），其他人发 JSON（"5"）。两种都收。
+        /// 读不出数字时当 0，和老代码一样（之后按 0 去查，查不到）。
+        /// </summary>
+        private async Task<int> ReadNumberBodyAsync()
+        {
+            Request.Body.Position = 0; // 资源过滤器已经打开了缓冲（见 BufferRequestBodyAttribute）
+            using var reader = new StreamReader(Request.Body, leaveOpen: true);
+            var text = Uri.UnescapeDataString((await reader.ReadToEndAsync()).Trim()).Trim();
+            if (text.StartsWith("="))
+            {
+                text = text.Substring(1).Trim();
+            }
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 0;
         }
     }
 }
