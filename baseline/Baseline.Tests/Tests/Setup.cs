@@ -31,6 +31,7 @@ public abstract class ApiTest : IAsyncLifetime
 {
     public async ValueTask InitializeAsync()
     {
+        Batches.SkipIfLater();
         if (Database.Dirty) await FrozenDatabase.Fresh();
     }
 

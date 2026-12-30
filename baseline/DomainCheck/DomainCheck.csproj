@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Batch 2: checks src/InstantDelivery.Domain against the frozen database. Run by migrator/verify.sh. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Baseline.Tests\Harness\Database.cs" />
+    <Compile Include="..\Baseline.Tests\Harness\Settings.cs" />
+    <ProjectReference Include="..\..\src\InstantDelivery.Domain\InstantDelivery.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

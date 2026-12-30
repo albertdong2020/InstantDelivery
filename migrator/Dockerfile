@@ -11,6 +11,10 @@ RUN python3 -m venv /opt/py \
  && /opt/py/bin/pip install --no-cache-dir "claude-agent-sdk==0.2.205" "aiohttp>=3.13,<4"
 ENV PATH="/opt/py/bin:${PATH}"
 
+# 批 2 用 dotnet ef 生成迁移
+RUN dotnet tool install dotnet-ef --version 11.0.1 --tool-path /opt/ef && /opt/ef/dotnet-ef --version
+ENV PATH="/opt/ef:${PATH}"
+
 # Ubuntu 镜像里 uid 1000 可能已经有人（ubuntu 用户），有就用现成的
 RUN getent passwd 1000 || useradd --create-home --uid 1000 agent
 COPY box/ /opt/agent/

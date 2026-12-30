@@ -1,0 +1,47 @@
+{
+  "title": "批 7：写端点——包裹",
+  "allow": "src/",
+  "suffixes": [
+    ".cs",
+    ".csproj",
+    ".slnx",
+    ".json"
+  ],
+  "web": [
+    "src/InstantDelivery.Api/InstantDelivery.Api.csproj"
+  ],
+  "packages": {
+    "Newtonsoft.Json": "13.0.4",
+    "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+    "Microsoft.EntityFrameworkCore.Design": "11.0.1",
+    "Microsoft.Extensions.Identity.Core": "11.0.1",
+    "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "11.0.1",
+    "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1",
+    "Microsoft.NET.Test.Sdk": "18.13.0",
+    "xunit.v3": "4.0.4"
+  },
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 60
+  },
+  "mutants": [
+    {
+      "name": "event",
+      "what": "留通知单时，历史里记成“已送达”",
+      "files": "src/InstantDelivery.Api/Controllers/PackagesController.cs",
+      "find": "PackageEventType\\.NoticeLeft",
+      "put": "PackageEventType.Delivered"
+    },
+    {
+      "name": "sum",
+      "what": "手上没有包裹的员工也出现在“可分配员工”里",
+      "files": "src/InstantDelivery.Api/Controllers/PackagesController.cs",
+      "find": "\\w+\\.Packages\\.Any\\([^()]*\\)\\s*&&|&&\\s*\\w+\\.Packages\\.Any\\([^()]*\\)",
+      "put": ""
+    }
+  ]
+}

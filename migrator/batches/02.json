@@ -1,0 +1,54 @@
+{
+  "title": "批 2：Domain 从 EF6 改成 EF Core 11",
+  "allow": "src/",
+  "suffixes": [
+    ".cs",
+    ".csproj",
+    ".slnx"
+  ],
+  "web": [],
+  "packages": {
+    "Newtonsoft.Json": "13.0.4",
+    "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+    "Microsoft.EntityFrameworkCore.Design": "11.0.1",
+    "Microsoft.Extensions.Identity.Core": "11.0.1"
+  },
+  "max_files": 60,
+  "max_lines": 8000,
+  "limits": {
+    "turns": 120,
+    "requests": 250,
+    "budget": 2.0,
+    "minutes": 60
+  },
+  "mutants": [
+    {
+      "name": "letter",
+      "what": "ReplaceNationalCharacters 少换一个字母 ł",
+      "files": "src/InstantDelivery.Common/Extensions/StringExtensions.cs",
+      "find": "\\s*\\.Replace\\('ł', 'l'\\)",
+      "put": ""
+    },
+    {
+      "name": "cascade",
+      "what": "外键的删除行为 SetNull 全改成 Cascade（模型和迁移一起改）",
+      "files": "src/InstantDelivery.Domain/**/*.cs",
+      "find": "(DeleteBehavior|ReferentialAction)\\.SetNull",
+      "put": "\\1.Cascade"
+    },
+    {
+      "name": "hash",
+      "what": "种子账号的密码哈希改成新格式",
+      "files": "src/InstantDelivery.Domain/**/*.cs",
+      "find": "PasswordHasherCompatibilityMode\\.IdentityV2",
+      "put": "PasswordHasherCompatibilityMode.IdentityV3"
+    },
+    {
+      "name": "comment",
+      "what": "Employee.Comments 不映射（查得到员工，只是少一列）",
+      "files": "src/InstantDelivery.Domain/Entities/Employee.cs",
+      "find": "(public string Comments)",
+      "put": "[System.ComponentModel.DataAnnotations.Schema.NotMapped] \\1"
+    }
+  ]
+}

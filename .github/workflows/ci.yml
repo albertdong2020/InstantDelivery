@@ -34,7 +34,9 @@ jobs:
   # 会执行 PR 里的代码 → 没有任何 secret，token 只读
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
+    env:
+      HEAD_REF: ${{ github.head_ref }}      # 分支名是别人写的：只经过环境变量，不直接拼进脚本
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +45,31 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
+      - name: 做到第几批
+        run: |
+          # level.txt 决定跑哪些用例，所以只许升，不许降；agent 分支必须等于自己的批次
+          level() { git show "$1:src/level.txt" 2>/dev/null || echo 1; }
+          before=$(level HEAD^1); now=$(level HEAD)
+          echo "master 做到批 $before，这个 PR 是批 $now"
+          [[ "$now" =~ ^[1-8]$ ]] && [ "$now" -ge "$before" ] || { echo "::error::src/level.txt 不对"; exit 1; }
+          if [[ "$HEAD_REF" =~ ^agent/batch-0*([0-9]+)- ]] && [ "$now" != "${BASH_REMATCH[1]}" ]; then
+            echo "::error::分支是批 ${BASH_REMATCH[1]}，level.txt 写的是 $now"; exit 1
+          fi
+          echo "VERIFY_BATCH=$now" >> "$GITHUB_ENV"
+      - name: 起 SQL Server（批 2 起）
+        if: env.VERIFY_BATCH != '1'
+        run: |
+          PW="Aa1-$(openssl rand -hex 16)"    # 用完就扔的密码，container 随 job 一起消失
+          echo "::add-mask::$PW"
+          docker run -d --name sql -p 127.0.0.1:1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$PW" \
+            -v "$PWD/baseline:/bak:ro" mcr.microsoft.com/mssql/server:2025-latest
+          for i in $(seq 60); do
+            docker exec -e SQLCMDPASSWORD="$PW" sql /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -Q 'SELECT 1' >/dev/null 2>&1 && break
+            [ "$i" = 60 ] && { docker logs --tail 30 sql; exit 1; }
+            sleep 2
+          done
+          echo "BASELINE_SQL=Server=127.0.0.1;User Id=sa;Password=$PW;TrustServerCertificate=true" >> "$GITHUB_ENV"
+          echo "BASELINE_BAK=/bak/InstantDeliveryDb.bak" >> "$GITHUB_ENV"
       - run: |
           # master 上还没有新代码（批 1 合并之前）才允许没有 src/
           if ! git cat-file -e HEAD^1:src/InstantDelivery.slnx 2>/dev/null; then export ALLOW_EMPTY=1; fi

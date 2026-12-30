@@ -58,12 +58,21 @@ async def run(task: str, model: str, max_turns: int, budget: float, out: Path, c
                  "tool_calls": [], "texts": []}
     pending: dict[str, dict] = {}
     t0 = time.monotonic()
+    out.mkdir(parents=True, exist_ok=True)
+
+    def save() -> None:                          # 边跑边存：超时被外面杀掉时，也留得下做到哪一步
+        rec["seconds"] = round(time.monotonic() - t0, 1)
+        (out / "record.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+
     try:
         async for msg in query(prompt=task, options=options):
             if isinstance(msg, SystemMessage) and msg.subtype == "init":
                 d = msg.data
                 rec["init"] = {k: d.get(k) for k in ("apiKeySource", "model", "permissionMode", "tools", "cwd", "claude_code_version")}
             elif isinstance(msg, AssistantMessage):
+                u = msg.usage or {}              # 单次请求的 prompt 长度：Haiku 超过 10 万 token 会涨价
+                rec["peak_prompt"] = max(rec.get("peak_prompt", 0), sum(
+                    u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")))
                 for b in msg.content:
                     if isinstance(b, ToolUseBlock):
                         call = {"id": b.id, "name": b.name, "input": short(b.input, chars),
@@ -84,11 +93,10 @@ async def run(task: str, model: str, max_turns: int, budget: float, out: Path, c
                     "usage": msg.usage, "final": short(msg.result or "", chars),
                     "permission_denials": getattr(msg, "permission_denials", None),
                 }
+            save()
     except Exception as e:  # SDK 出错时也要留下记录
         rec["exception"] = f"{type(e).__name__}: {e}"
-    rec["seconds"] = round(time.monotonic() - t0, 1)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "record.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+    save()
     return rec
 
 

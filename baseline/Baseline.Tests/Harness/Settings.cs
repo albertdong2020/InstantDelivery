@@ -18,12 +18,26 @@ public static class Settings
     public static string SqlServer { get; } =
         Env("BASELINE_SQL", @"Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true");
 
+    /// <summary>Run only the cases of migration batches up to this one. 0 = all of them (the default).</summary>
+    public static int Batch { get; } = int.Parse(Env("BASELINE_BATCH", "0"));
+
+    /// <summary>If set, every case that really runs adds one line here, so verify.sh can count them.</summary>
+    public static string RunLog { get; } = Env("BASELINE_RUN_LOG", "");
+
     public static string DatabaseName { get; } = Env("BASELINE_DB", "InstantDeliveryDb");
 
     /// <summary>baseline/ folder in the repo, found by walking up from the test binaries.</summary>
-    public static string BaselineDir { get; } = FindBaselineDir();
+    public static string BaselineDir => Dir.Value;
+    private static readonly Lazy<string> Dir = new(FindBaselineDir); // lazy: DomainCheck uses this class too, outside baseline/
 
-    public static string BackupFile => Path.Combine(BaselineDir, "InstantDeliveryDb.bak");
+    /// <summary>
+    /// The path of the frozen copy as SQL SERVER sees it. Empty = same machine
+    /// (LocalDb). Set when SQL Server runs in a container that mounts baseline/.
+    /// </summary>
+    public static string ServerBackupFile { get; } = Env("BASELINE_BAK", "");
+
+    public static string BackupFile =>
+        ServerBackupFile.Length > 0 ? ServerBackupFile : Path.Combine(BaselineDir, "InstantDeliveryDb.bak");
     public static string GoldenDir => Path.Combine(BaselineDir, "golden");
 
     private static string Env(string name, string fallback) =>
