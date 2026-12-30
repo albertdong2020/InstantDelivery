@@ -92,6 +92,7 @@ else
     builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 }
 builder.Services.AddScoped<RegistrationMailer>();
+builder.Services.AddScoped<AssignedPackageMailer>();
 
 var app = builder.Build();
 
