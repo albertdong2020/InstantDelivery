@@ -1,0 +1,52 @@
+{
+  "title": "批 5：只读端点——包裹、统计、客户、用户",
+  "allow": "src/",
+  "suffixes": [
+    ".cs",
+    ".csproj",
+    ".slnx",
+    ".json"
+  ],
+  "web": [
+    "src/InstantDelivery.Api/InstantDelivery.Api.csproj"
+  ],
+  "packages": {
+    "Newtonsoft.Json": "13.0.4",
+    "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+    "Microsoft.EntityFrameworkCore.Design": "11.0.1",
+    "Microsoft.Extensions.Identity.Core": "11.0.1",
+    "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "11.0.1",
+    "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1"
+  },
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 60
+  },
+  "mutants": [
+    {
+      "name": "admin",
+      "what": "Users 不再限定 Admin",
+      "files": "src/InstantDelivery.Api/Controllers/UsersController.cs",
+      "find": "\\(Roles = (?:[^()]|\\([^()]*\\))*\\)",
+      "put": ""
+    },
+    {
+      "name": "tax",
+      "what": "工资税率 0.4 改成 0.3",
+      "files": "src/InstantDelivery.Api/**/*.cs",
+      "find": "\\b0\\.4[mM]\\b",
+      "put": "0.3m"
+    },
+    {
+      "name": "year",
+      "what": "客户统计不再限定今年",
+      "files": "src/InstantDelivery.Api/Controllers/CustomersController.cs",
+      "find": "\\w+\\.Date\\.Year == \\w+\\.Year",
+      "put": "true"
+    }
+  ]
+}

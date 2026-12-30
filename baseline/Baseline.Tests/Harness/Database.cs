@@ -17,7 +17,8 @@ public static class Database
 
     public static void Restore()
     {
-        if (!File.Exists(Settings.BackupFile))
+        var elsewhere = Settings.ServerBackupFile.Length > 0; // the file is on the server's disk, not on ours
+        if (!elsewhere && !File.Exists(Settings.BackupFile))
             throw new InvalidOperationException(
                 $"No frozen database at {Settings.BackupFile}. Do exercise 3 (freeze the data) first.");
 
@@ -26,9 +27,29 @@ public static class Database
         var db = Settings.DatabaseName;
         // Kick out the API's open connections, restore, let them back in.
         Exec(conn, $"IF DB_ID(N'{db}') IS NOT NULL ALTER DATABASE [{db}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE");
-        Exec(conn, $"RESTORE DATABASE [{db}] FROM DISK = @bak WITH REPLACE", ("@bak", Settings.BackupFile));
+        Exec(conn, $"RESTORE DATABASE [{db}] FROM DISK = @bak WITH REPLACE{(elsewhere ? Moves(conn) : "")}", ("@bak", Settings.BackupFile));
         Exec(conn, $"ALTER DATABASE [{db}] SET MULTI_USER");
         Dirty = false;
+    }
+
+    /// <summary>
+    /// The backup remembers C:\Users\... paths. On a Linux server every file needs a MOVE to a path that exists there.
+    /// </summary>
+    private static string Moves(SqlConnection conn)
+    {
+        using var dirCmd = new SqlCommand("SELECT CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(260))", conn);
+        var dir = (string)dirCmd.ExecuteScalar();
+        using var cmd = new SqlCommand("RESTORE FILELISTONLY FROM DISK = @bak", conn);
+        cmd.Parameters.AddWithValue("@bak", Settings.BackupFile);
+        using var r = cmd.ExecuteReader();
+        var sql = "";
+        while (r.Read())
+        {
+            var name = ((string)r["LogicalName"]).Replace("'", "''");
+            var ext = (string)r["Type"] == "L" ? "ldf" : "mdf";
+            sql += $", MOVE N'{name}' TO N'{dir}{Settings.DatabaseName}_{name}.{ext}'";
+        }
+        return sql;
     }
 
     private static void Exec(SqlConnection conn, string sql, params (string Name, object Value)[] args)

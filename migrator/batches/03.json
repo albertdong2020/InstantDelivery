@@ -1,0 +1,59 @@
+{
+  "title": "批 3：API 外壳、登录、算运费",
+  "allow": "src/",
+  "suffixes": [
+    ".cs",
+    ".csproj",
+    ".slnx",
+    ".json"
+  ],
+  "web": [
+    "src/InstantDelivery.Api/InstantDelivery.Api.csproj"
+  ],
+  "packages": {
+    "Newtonsoft.Json": "13.0.4",
+    "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+    "Microsoft.EntityFrameworkCore.Design": "11.0.1",
+    "Microsoft.Extensions.Identity.Core": "11.0.1",
+    "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "11.0.1",
+    "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1"
+  },
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 60
+  },
+  "mutants": [
+    {
+      "name": "anonymous",
+      "what": "AccountController 去掉 [Authorize]",
+      "files": "src/InstantDelivery.Api/Controllers/AccountController.cs",
+      "find": "\\[Authorize\\]",
+      "put": ""
+    },
+    {
+      "name": "price",
+      "what": "算运费时，小包裹不再乘 1.5",
+      "files": "src/InstantDelivery.Api/**/RegularPricingStrategy.cs",
+      "find": "1\\.5[Mm]",
+      "put": "1.0M"
+    },
+    {
+      "name": "newhash",
+      "what": "改密码时存成新格式的哈希（老 API 就认不出了）",
+      "files": "src/InstantDelivery.Api/**/*.cs",
+      "find": "PasswordHasherCompatibilityMode\\.IdentityV2",
+      "put": "PasswordHasherCompatibilityMode.IdentityV3"
+    },
+    {
+      "name": "expires",
+      "what": "/Token 的回答里 expires_in 改了名字",
+      "files": "src/InstantDelivery.Api/**/*.cs",
+      "find": "expires_in",
+      "put": "expires_at"
+    }
+  ]
+}

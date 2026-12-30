@@ -1,0 +1,52 @@
+{
+  "title": "批 4：只读端点——车辆、员工",
+  "allow": "src/",
+  "suffixes": [
+    ".cs",
+    ".csproj",
+    ".slnx",
+    ".json"
+  ],
+  "web": [
+    "src/InstantDelivery.Api/InstantDelivery.Api.csproj"
+  ],
+  "packages": {
+    "Newtonsoft.Json": "13.0.4",
+    "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+    "Microsoft.EntityFrameworkCore.Design": "11.0.1",
+    "Microsoft.Extensions.Identity.Core": "11.0.1",
+    "Microsoft.AspNetCore.Mvc.NewtonsoftJson": "11.0.1",
+    "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1"
+  },
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 60
+  },
+  "mutants": [
+    {
+      "name": "anonymous",
+      "what": "VehiclesController 去掉 [Authorize]",
+      "files": "src/InstantDelivery.Api/Controllers/VehiclesController.cs",
+      "find": "\\[Authorize\\]",
+      "put": ""
+    },
+    {
+      "name": "order",
+      "what": "倒序变成正序",
+      "files": "src/InstantDelivery.Api/**/*.cs",
+      "find": "OrderByDescendingProperty",
+      "put": "OrderByProperty"
+    },
+    {
+      "name": "email",
+      "what": "按邮箱筛选不起作用（冻结数据里没有邮箱）",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "\\w+\\.Email\\.StartsWith\\(\\w+\\)",
+      "put": "true"
+    }
+  ]
+}

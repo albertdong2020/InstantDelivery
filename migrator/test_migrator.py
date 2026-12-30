@@ -1,6 +1,7 @@
 """外层程序的自测：不需要 docker，不花钱。python -m pytest test_migrator.py -q"""
 import json
 import os
+import re
 import subprocess
 
 import pytest
@@ -147,3 +148,128 @@ def test_publish_refuses(monkeypatch, tmp_path):
 def test_pr_goes_to_origin(monkeypatch, url):
     monkeypatch.setattr(m, "git", lambda *a, **k: url if a == ("config", "--get", "remote.origin.url") else pytest.fail(str(a)))
     assert m.origin_slug() == "me/repo"
+
+
+# ---------------------------------------------------------------- 第 3 课加的
+
+API = "src/InstantDelivery.Api/InstantDelivery.Api.csproj"
+
+
+@pytest.mark.parametrize("n", range(1, 9))
+def test_batch_files_are_complete(n):
+    b = m.load_batch(n)
+    assert b["allow"] == "src/" and b["title"].startswith(f"批 {n}：")
+    assert set(b.get("limits", {})) <= set(m.DEFAULTS)
+    assert ("每一批都适用" in b["task"]) == (n >= 2)
+    for name, version in m.load_batch(max(n - 1, 1))["packages"].items():
+        assert b["packages"][name] == version         # 以前各批的包，工程文件里还在，清单里也要在
+    for x in b.get("mutants", []):
+        re.compile(x["find"])
+
+
+def test_level_file_belongs_to_the_outer_program():
+    assert refused({m.LEVEL: "8\n"})[0] == "rejected"
+    assert refused({m.LEVEL: None})[0] == "rejected"
+
+
+def test_web_sdk_only_for_the_api():
+    web = '<Project Sdk="Microsoft.NET.Sdk.Web"></Project>'
+    assert m.project_problems(API, web, m.load_batch(3)) == []
+    assert m.project_problems(API, web, m.load_batch(2))
+    assert m.project_problems(P, web, m.load_batch(3))
+
+
+def test_agent_never_sees_the_big_files(tmp_path):
+    m.export("HEAD", tmp_path / "x")
+    names = [p.relative_to(tmp_path / "x").as_posix() for p in (tmp_path / "x").rglob("*") if p.is_file()]
+    assert "InstantDelivery.Domain/Migrations/Configuration.cs" in names
+    assert not [n for n in names if n.endswith((".resx", ".bak", "Icons.xaml"))]
+
+
+def test_damage(tmp_path):
+    f = tmp_path / "src" / "a" / "x.cs"
+    f.parent.mkdir(parents=True)
+    f.write_bytes("Łódź SetNull SetNull\r\n".encode())
+    m.damage_with({"files": "src/a/**/*.cs", "find": "SetNull", "put": "Cascade"})(tmp_path)
+    assert f.read_bytes().decode() == "Łódź Cascade Cascade\r\n"
+    with pytest.raises(m.Refused) as e:              # 什么都没改到，不能算“抓到了”
+        m.damage_with({"files": "src/a/**/*.cs", "find": "nope", "put": ""})(tmp_path)
+    assert e.value.status == "no_match"
+
+
+def test_letter_mutant_hits_the_real_file(tmp_path):
+    m.export("HEAD", tmp_path / "x")
+    m.damage_with(next(x for x in m.load_batch(2)["mutants"] if x["name"] == "letter"))(tmp_path / "x")
+    text = (tmp_path / "x/src/InstantDelivery.Common/Extensions/StringExtensions.cs").read_text(encoding="utf-8")
+    assert "'ł'" not in text and "'Ł'" in text
+
+
+def test_batches_go_in_order(monkeypatch):
+    monkeypatch.setattr(m, "need_image", lambda: None)
+    monkeypatch.setattr(m, "git", lambda *a, **k: "2" if a[0] == "show" else "a" * 40)
+    for batch in ("2", "4"):
+        with pytest.raises(SystemExit) as e:
+            m.main(["run", "--batch", batch])
+        assert "master 做到批 2" in str(e.value)
+
+
+def test_sql_password_is_not_on_the_command_line(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(m, "docker", lambda *a, **k: seen.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
+    env = m.sql_up(tmp_path / "bak", "HEAD")
+    password = env["BASELINE_SQL"].split("Password=")[1].split(";")[0]
+    assert len(password) > 30 and password not in str(seen)
+    run = " ".join(next(a for a in seen if a[0] == "run"))
+    assert f"--network {m.NET} " in run and " -p " not in run and "target=/bak,readonly" in run
+    assert (tmp_path / "bak" / "InstantDeliveryDb.bak").stat().st_size > 1_000_000
+
+
+def test_review_note_must_say_something(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "RUNS", tmp_path)
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r" / "record.json").write_text("{}")
+    with pytest.raises(SystemExit) as e:
+        m.main(["review", "r", "done", "--minutes", "5", "--verdict", "merge", "--note", "可以"])
+    assert "--note" in str(e.value)
+
+
+def test_task_tells_the_agent_what_is_checked():
+    b = m.load_batch(2)
+    assert "8000 行" in b["task"] and "PrivateAssets" in b["task"] and "`Microsoft.EntityFrameworkCore.SqlServer` 11.0.1" in b["task"]
+    assert ".json" in m.load_batch(3)["task"].split("交上来的文件")[1]
+
+
+@pytest.mark.parametrize("output,code,want", [("src/x.cs(1,2): error CS1002: ; expected", 1, "没试成"), ("", 124, "没试成"),
+                                              ("没通过  删：外键置空", 1, "抓到"), ("", 0, "漏网")])
+def test_a_broken_build_is_not_a_catch(monkeypatch, tmp_path, output, code, want):
+    monkeypatch.setattr(m, "RUNS", tmp_path)
+    monkeypatch.setattr(m, "need_image", lambda: None)
+    monkeypatch.setattr(m, "verify", lambda *a: {"ok": code == 0, "exit": code, "output": output})
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r" / "record.json").write_text('{"status": "ok", "batch": 5, "base_sha": "x"}')
+    (tmp_path / "r" / "changes.json").write_text("{}")
+    m.main(["mutate", "r"])
+    assert {x["result"] for x in json.loads((tmp_path / "r" / "mutants.json").read_text(encoding="utf-8"))} == {want}
+
+
+def test_reverify_keeps_the_changes_and_moves_the_base(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "RUNS", tmp_path)
+    monkeypatch.setattr(m, "need_image", lambda: None)
+    monkeypatch.setattr(m, "git", lambda *a, **k: "same" if a[-1].endswith(":src") else "new")
+    monkeypatch.setattr(m, "verify", lambda base, ch, *a: {"ok": base == "new", "exit": 0, "seconds": 1, "output": ""})
+    raw = b'{"src/a.cs": "x"}'
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r" / "changes.json").write_bytes(raw)
+    (tmp_path / "r" / "record.json").write_text(json.dumps({
+        "run": "r", "fake": None, "status": "verify_failed", "batch": 2, "base_sha": "old", "verify": {"ok": False},
+        "changes_sha256": m.hashlib.sha256(raw).hexdigest()}))
+    m.main(["reverify", "r"])
+    rec = json.loads((tmp_path / "r" / "record.json").read_text(encoding="utf-8"))
+    assert (rec["status"], rec["base_sha"], rec["old_verify"][0]["base_sha"]) == ("ok", "new", "old")
+    assert (tmp_path / "r" / "changes.json").read_bytes() == raw
+
+
+@pytest.mark.parametrize("attr", ['[Authorize(Roles = "Admin")]', "[Authorize(Roles = nameof(Role.Admin))]"])
+def test_role_mutant_leaves_valid_code(attr):
+    x = next(x for x in m.load_batch(8)["mutants"] if x["name"] == "role")
+    assert re.sub(x["find"], x["put"], attr) == "[Authorize]"

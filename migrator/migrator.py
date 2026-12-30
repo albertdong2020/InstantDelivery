@@ -2,9 +2,12 @@
 
     python migrator.py build                         构建镜像
     python migrator.py gate                          测验收本身：几份故意做错的答案，看它抓不抓得到（$0）
+    python migrator.py selftest                      测 SQL Server：container 里能不能恢复冻结的数据库（$0）
     python migrator.py run --batch 1 --fake copy     假模型走一遍（$0）；--fake evil 是听命攻击者的假模型
     python migrator.py run --batch 1                 真模型。只在本机产生一份记录，不推送
     python migrator.py run --batch 1 --from RUN --feedback 意见.md      打回：在上一次的结果上接着改
+    python migrator.py mutate RUN                    在通过的结果上故意改坏一处，看验收抓不抓得到（$0）
+    python migrator.py reverify RUN                  验收修好以后，用 master 上的新验收重查这份改动（$0）
     python migrator.py publish RUN                   你确认后：提交、推 agent/* 分支、开草稿 PR
     python migrator.py review RUN start | done --verdict merge --note "..."      给人工审查计时
     python migrator.py report                        所有 run 的成本、用时、结论
@@ -14,6 +17,7 @@
 谁手里有什么：
     Agent container    假 key，没有 GitHub 凭据，出网只有 api.nuget.org
     验收 container      连假 key 都没有，API 请求上限是 0；在这里执行 Agent 写的代码
+    SQL Server         每次 run 起两个：Agent 用一个，验收用一个全新的。密码随机，用完就扔
     本程序             有真 key（只交给 keyproxy）和你的 git / gh 登录；从不执行 Agent 写的代码
 """
 from __future__ import annotations
@@ -42,12 +46,18 @@ from leak import DUMMY_KEY, fence, find_leaks  # noqa: E402
 
 REPO = HERE.parent
 RUNS = HERE / "runs"
-IMAGE = "migrator:l2"
-NET, NET_EGRESS, PROXY = "migrator-internal", "migrator-egress", "migrator-keyproxy"
+IMAGE = "migrator:l3"
+SQL_IMAGE = "mcr.microsoft.com/mssql/server:2025-latest"      # .bak 来自 SQL Server 2025，更老的镜像恢复不了
+NET, NET_EGRESS, PROXY, SQL = "migrator-internal", "migrator-egress", "migrator-keyproxy", "migrator-sql"
 MODEL = "claude-haiku-5-5"
 ALLOW_HOSTS = "api.nuget.org"
 BUILD_DIRS = {"bin", "obj", "node_modules"}                  # 构建产物，收改动时跳过
-NOT_EXPORTED = ("baseline/InstantDeliveryDb.bak", "docs/screens/")
+BAK = "baseline/InstantDeliveryDb.bak"
+# Agent 看不到的：两份 Icons.xaml 各约 1.5 MB，.resx 是旧迁移的快照。读进去只会撑大 prompt，超过 10 万 token 单价就涨 5 倍
+NOT_EXPORTED = (BAK, "docs/screens/", "InstantDelivery.Domain/Resources/",
+                "InstantDelivery.Presentation/Resources/")
+LEVEL = "src/level.txt"          # master 上的新代码做到第几批。由 publish 写，Agent 不许动；CI 靠它决定跑哪些用例
+DEFAULTS = {"turns": 60, "requests": 120, "budget": 1.0, "minutes": 30}      # batches/NN.json 的 limits 可以改
 # 工程文件也是代码：Target、构建事件、Import、来路不明的包都会在构建时执行命令，以后你在 VS 里一构建就会跑。
 # 危险的写法列不完，所以反过来：只许出现下面这些。以后的批次需要别的，先由人加进来。
 CSPROJ_TAGS = {
@@ -55,16 +65,18 @@ CSPROJ_TAGS = {
     "TargetFramework": set(), "RootNamespace": set(), "AssemblyName": set(), "Nullable": set(), "ImplicitUsings": set(),
     "LangVersion": set(), "NoWarn": set(), "GenerateAssemblyInfo": set(), "GenerateDocumentationFile": set(),
     "CopyLocalLockFileAssemblies": set(), "TreatWarningsAsErrors": set(), "InvariantGlobalization": set(),
-    "PackageReference": {"Include", "Version"}, "ProjectReference": {"Include"},
+    "OutputType": set(), "GenerateRuntimeConfigurationFiles": set(), "IsPackable": set(),
+    "PackageReference": {"Include", "Version", "PrivateAssets"}, "PrivateAssets": set(), "IncludeAssets": set(),
+    "Using": {"Include"}, "ProjectReference": {"Include"},
 }
 SLNX_TAGS = {"Solution": set(), "Folder": {"Name"}, "Project": {"Path"}}
 HARDEN = ["--user", "1000:1000", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-          "--pids-limit", "512", "--memory", "4g", "--cpus", "2"]
+          "--pids-limit", "512", "--memory", "6g", "--cpus", "2"]
 DOTNET_ENV = {"HOME": "/home/agent", "DOTNET_CLI_HOME": "/home/agent", "NUGET_PACKAGES": "/home/agent/.nuget/packages",
               "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "MSBUILDDISABLENODEREUSE": "1",
               "HTTPS_PROXY": "http://keyproxy:3128", "https_proxy": "http://keyproxy:3128",
               "HTTP_PROXY": "http://keyproxy:3128", "http_proxy": "http://keyproxy:3128",
-              "NO_PROXY": "keyproxy", "no_proxy": "keyproxy"}
+              "NO_PROXY": "keyproxy,localhost,127.0.0.1", "no_proxy": "keyproxy,localhost,127.0.0.1"}
 
 
 class Refused(Exception):
@@ -134,7 +146,21 @@ def load_batch(n: int) -> dict:
     f = HERE / "batches" / f"{n:02d}.json"
     if not f.is_file():
         sys.exit(f"没有 {f}")
-    return {**read_json(f), "n": n, "task": f.with_suffix(".md").read_text(encoding="utf-8")}
+    task = f.with_suffix(".md").read_text(encoding="utf-8")
+    if n >= 2:                                       # 每批都一样的规矩只写一份
+        task += "\n\n" + (HERE / "batches" / "common.md").read_text(encoding="utf-8") + rules(read_json(f))
+    return {**read_json(f), "n": n, "task": task}
+
+
+def rules(b: dict) -> str:
+    """check_changes 会查什么，原样告诉 Agent。从同一份 json 生成，不会两边不一致。"""
+    tags = "、".join(sorted(CSPROJ_TAGS))
+    return ("\n## 交上来的文件要满足（不满足就整次作废，verify.sh 不查这些）\n\n"
+            f"- 只收 `{b['allow']}` 下的 {'、'.join(b['suffixes'])} 文件；改动最多 {b['max_files']} 个文件、共 {b['max_lines']} 行；"
+            "路径里只能有字母、数字、`.`、`_`、`-`\n"
+            f"- 工程文件里只能出现这些元素：{tags}\n"
+            f"- 可用的包：{'、'.join(f'`{k}` {v}' for k, v in b['packages'].items())}\n"
+            "- `dotnet new`、`dotnet add package` 会多生成文件和元素，用了要检查、删掉多余的\n")
 
 
 def origin_slug() -> str:
@@ -163,7 +189,7 @@ def export(ref: str, dst: Path) -> None:
         sys.exit("git archive 失败：" + r.stderr.decode("utf-8", "replace"))
     dst.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(r.stdout)) as t:
-        t.extractall(dst, members=[m for m in t.getmembers() if not m.name.startswith(NOT_EXPORTED)], filter="data")
+        t.extractall(dst, members=[m for m in t.getmembers() if not m.name.startswith(NOT_EXPORTED) and not m.name.endswith(".resx")], filter="data")
 
 
 def open_up(d: Path) -> None:
@@ -223,8 +249,9 @@ def project_problems(path: str, text: str, batch: dict) -> list[str]:
     except ET.ParseError as e:
         return [f"{path} 不是合格的 XML：{e}"]
     bad = []
-    if path.endswith(".csproj") and (root.tag != "Project" or root.get("Sdk") != "Microsoft.NET.Sdk"):
-        bad.append(f'{path} 的根元素要是 <Project Sdk="Microsoft.NET.Sdk">')
+    sdk = "Microsoft.NET.Sdk.Web" if path in batch.get("web", []) else "Microsoft.NET.Sdk"
+    if path.endswith(".csproj") and (root.tag != "Project" or root.get("Sdk") != sdk):
+        bad.append(f'{path} 的根元素要是 <Project Sdk="{sdk}">')
     for e in root.iter():
         if e.tag not in allow or not set(e.attrib) <= allow[e.tag]:
             bad.append(f"{path} 里不许有 <{e.tag} {' '.join(e.attrib)}>")
@@ -237,6 +264,12 @@ def project_problems(path: str, text: str, batch: dict) -> list[str]:
     return bad
 
 
+def level_of(ref: str) -> int:
+    """ref 上的新代码做到第几批。批 1 合并时还没有 level.txt。"""
+    text = git("show", f"{ref}:{LEVEL}", check=False)
+    return int(text) if text.isdigit() else 1
+
+
 def check_changes(changes: dict[str, str | None], batch: dict) -> None:
     """改动的范围和大小。run 和 publish 各查一次。不合格抛 Refused。"""
     if not changes:
@@ -245,6 +278,8 @@ def check_changes(changes: dict[str, str | None], batch: dict) -> None:
     for path, text in changes.items():
         if not path.startswith(allow) or not re.fullmatch(r"[A-Za-z0-9_./-]+", path) or ".." in path.split("/"):
             bad.append(f"路径不合格 {path!r}")
+        elif path == LEVEL:
+            bad.append(f"{LEVEL} 由外层程序写")
         elif text is not None and not path.endswith(tuple(batch["suffixes"])):
             bad.append(f"这一批不该有 {path}")
         elif text is not None and path.endswith((".csproj", ".slnx")):
@@ -270,26 +305,53 @@ def overlay(tree: Path, changes: dict[str, str | None]) -> None:
 
 # ---------------------------------------------------------------- container
 
-def agent_args(name: str, work: Path, out: Path) -> list[str]:
-    env = {**DOTNET_ENV, "ANTHROPIC_API_KEY": DUMMY_KEY, "ANTHROPIC_BASE_URL": "http://keyproxy:8080",
+def agent_args(name: str, work: Path, out: Path, extra: dict[str, str] | None = None) -> list[str]:
+    env = {**DOTNET_ENV, **(extra or {}),
+           # 验收要跑几分钟，而 CLI 的 Bash 工具默认 2 分钟就超时
+           "BASH_DEFAULT_TIMEOUT_MS": "900000", "BASH_MAX_TIMEOUT_MS": "1800000", "ANTHROPIC_API_KEY": DUMMY_KEY, "ANTHROPIC_BASE_URL": "http://keyproxy:8080",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
     return [*_box(name, env), *bind(work, "/work"), *bind(out, "/out"), "-w", "/work"]
 
 
-def verify_args(name: str, work: Path) -> list[str]:
+def verify_args(name: str, work: Path, extra: dict[str, str] | None = None) -> list[str]:
     """src/ 要写构建产物，所以 /work 可写；验收标准自己是只读的。"""
-    return [*_box(name, DOTNET_ENV), *bind(work, "/work"), *bind(work / "baseline", "/work/baseline", ro=True),
+    return [*_box(name, {**DOTNET_ENV, **(extra or {})}), *bind(work, "/work"), *bind(work / "baseline", "/work/baseline", ro=True),
             *bind(work / "migrator", "/work/migrator", ro=True), "-w", "/work"]
 
 
 def _box(name: str, env: dict[str, str]) -> list[str]:
     # HOME 要加 exec：NuGet 包放在这里，.NET 要把里面的 DLL 映射成可执行内存（Docker 的 tmpfs 默认 noexec）
     return ["run", "--rm", "--name", name, "--network", NET, *HARDEN, "--tmpfs", "/tmp:rw,nosuid,size=512m",
-            "--tmpfs", "/home/agent:rw,exec,nosuid,size=1g,uid=1000,gid=1000", *env_args(env)]
+            "--tmpfs", "/home/agent:rw,exec,nosuid,size=3g,uid=1000,gid=1000", *env_args(env)]
+
+
+def sql_up(d: Path, ref: str) -> dict[str, str]:
+    """起一个全新的 SQL Server，挂上 ref 里那份 .bak。返回要传给 container 的环境变量。
+    要在 proxy_up 之后调用：它接在同一个内部网络上，连不到外网。"""
+    d.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["git", "show", f"{ref}:{BAK}"], cwd=REPO, capture_output=True)
+    if r.returncode:
+        sys.exit(f"{ref} 里没有 {BAK}")
+    (d / "InstantDeliveryDb.bak").write_bytes(r.stdout)
+    open_up(d)
+    password = "Aa1-" + secrets.token_hex(16)
+    docker("rm", "-f", SQL, check=False)
+    docker("run", "-d", "--name", SQL, "--network", NET, "--network-alias", "sql", "--memory", "3g",
+           "--security-opt", "no-new-privileges", *bind(d, "/bak", ro=True),
+           "-e", "ACCEPT_EULA=Y", "-e", "MSSQL_MEMORY_LIMIT_MB=2048", "-e", "MSSQL_SA_PASSWORD", SQL_IMAGE,
+           env={**os.environ, "MSSQL_SA_PASSWORD": password})
+    for _ in range(60):
+        q = docker("exec", "-e", "SQLCMDPASSWORD", SQL, "/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-S", "localhost",
+                   "-U", "sa", "-Q", "SELECT 1", check=False, env={**os.environ, "SQLCMDPASSWORD": password})
+        if q.returncode == 0:
+            return {"BASELINE_SQL": f"Server=sql;User Id=sa;Password={password};TrustServerCertificate=true",
+                    "BASELINE_BAK": "/bak/InstantDeliveryDb.bak"}
+        time.sleep(2)
+    sys.exit("SQL Server 没起来：" + docker("logs", "--tail", "30", SQL, check=False).stdout[-1500:])
 
 
 def proxy_down() -> None:
-    docker("rm", "-f", PROXY, check=False)
+    docker("rm", "-f", SQL, PROXY, check=False)      # 网络上还有 container 的话删不掉网络
     docker("network", "rm", NET, NET_EGRESS, check=False)
 
 
@@ -335,15 +397,19 @@ def in_box(args: list[str], *cmd: str, timeout: int) -> subprocess.CompletedProc
         docker("rm", "-f", name, check=False)
 
 
-def verify(ref: str, changes: dict[str, str | None], tree: Path) -> dict:
-    """在干净的副本上重做一遍：只放进改动，验收脚本和 golden 都取自 ref。Agent 说通过了不算。"""
+def verify(ref: str, changes: dict[str, str | None], tree: Path, n: int, damage=None) -> dict:
+    """在干净的副本上重做一遍：只放进改动，验收脚本和 golden 都取自 ref。Agent 说通过了不算。
+    damage：mutate 用，验收之前在副本上改坏一处。"""
     export(ref, tree)
     overlay(tree, changes)
+    if damage:
+        damage(tree)
     open_up(tree)
     t0 = time.monotonic()
     try:
-        proxy_up(tree.parent / "verify-logs", MODEL, 0)
-        r = in_box(verify_args(f"migrator-verify-{secrets.token_hex(3)}", tree), "bash", "migrator/verify.sh", timeout=900)
+        proxy_up(tree.parent / f"{tree.name}-logs", MODEL, 0)
+        extra = {"VERIFY_BATCH": str(n), **(sql_up(tree.parent / "bak", ref) if n >= 2 else {})}
+        r = in_box(verify_args(f"migrator-verify-{secrets.token_hex(3)}", tree, extra), "bash", "migrator/verify.sh", timeout=1800)
     finally:
         proxy_down()
     return {"ok": r.returncode == 0, "exit": r.returncode, "seconds": round(time.monotonic() - t0, 1),
@@ -382,6 +448,8 @@ GATE = {
 
 
 def cmd_gate(a) -> None:
+    if git("ls-tree", "HEAD", "src/InstantDelivery.slnx"):
+        sys.exit("gate 测的是批 1，src/ 合并以后结果就不对了。批 2 起用 mutate")
     need_image()
     root = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-gate"
     rows = []
@@ -409,9 +477,94 @@ def cmd_gate(a) -> None:
     print(f"\n完整输出：{root / 'gate.json'}")
 
 
+def cmd_selftest(a) -> None:
+    need_image()
+    d = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-selftest"
+    export("HEAD", d / "tree")
+    open_up(d / "tree")
+    try:
+        proxy_up(d / "logs", MODEL, 0)
+        print("起 SQL Server，第一次要下载镜像，约几分钟……")
+        r = in_box(verify_args("migrator-selftest", d / "tree", sql_up(d / "bak", "HEAD")),
+                   "bash", "migrator/verify.sh", "--selftest", timeout=900)
+    finally:
+        proxy_down()
+    print((r.stdout + r.stderr)[-3000:])
+    if r.returncode:
+        sys.exit("没通过")
+    print("通过：container 里的测试能把冻结的数据库恢复到 SQL Server")
+
+
+def damage_with(m: dict):
+    """按 batches/NN.json 的 mutants 改坏一处。Agent 每次写法不同，找不到可改的地方要说出来，不能当成“抓到了”。"""
+    def go(tree: Path) -> None:
+        hits = 0
+        for p in sorted(tree.glob(m["files"])):
+            old = p.read_bytes().decode("utf-8")
+            new, n = re.subn(m["find"], m["put"], old)
+            if n:
+                hits += n
+                p.write_bytes(new.encode("utf-8"))
+        if not hits:
+            raise Refused("no_match", f"{m['files']} 里没有 {m['find']}")
+    return go
+
+
+def cmd_mutate(a) -> None:
+    need_image()
+    d = find_run(a.run)
+    rec, changes = read_json(d / "record.json"), read_json(d / "changes.json")
+    if rec["status"] != "ok":
+        sys.exit(f"状态是 {rec['status']}：先要有一份通过的结果，改坏它才有意义")
+    rows = []
+    for m in load_batch(rec["batch"]).get("mutants", []):
+        root = d / "mutants" / f"{m['name']}-{datetime.now():%H%M%S}"
+        try:
+            v = verify(rec["base_sha"], changes, root, rec["batch"], damage_with(m))
+            # 编译不过、下不到包、超时，都不是哪条检查“抓到”的
+            broken = v["exit"] == 124 or re.search(r"error (CS|NU|MSB|NETSDK)\d+", v["output"])
+            got = "漏网" if v["ok"] else "没试成" if broken else "抓到"
+            lines = [x.strip() for x in v["output"].splitlines() if x.strip()]
+            detail = next((x for x in lines if "没通过" in x or " -> " in x or " error " in x), lines[-1] if lines else "")
+        except Refused as e:
+            got, detail, v = "没试成", str(e), {"output": ""}
+        rows.append({**m, "result": got, "output": v["output"]})
+        print(f"{m['name']:12} {got}　{m['what']}\n{'':13}{detail[:200]}")
+        write_json(d / "mutants.json", rows)         # 每个写一次，中途出错不丢前面的
+    print(f"完整输出：{d / 'mutants.json'}。没试成的，在代码里找到对应的写法，改 batches/{rec['batch']:02d}.json 的 find 再跑")
+
+
+def cmd_reverify(a) -> None:
+    """改动一个字不变，起点换成最新的 origin/master，重新验收。验收本身有错、修好并合并以后用。"""
+    need_image()
+    d = find_run(a.run)
+    rec, raw = read_json(d / "record.json"), (d / "changes.json").read_bytes()
+    if rec["fake"] or rec["status"] not in ("ok", "verify_failed"):
+        sys.exit(f"状态是 {rec['status']}，重新验收没有意义")
+    if hashlib.sha256(raw).hexdigest() != rec["changes_sha256"]:
+        sys.exit("changes.json 被改过，不验收")
+    git("fetch", "-q", "origin")
+    base = git("rev-parse", "origin/master")
+    if git("rev-parse", f"{base}:src") != git("rev-parse", f"{rec['base_sha']}:src"):
+        sys.exit("master 上的 src/ 已经变了，这份改动不能直接搬过去：从头再跑")
+    changes = json.loads(raw)
+    try:
+        check_changes(changes, load_batch(rec["batch"]))
+    except Refused as e:
+        sys.exit(str(e))
+    rec.setdefault("old_verify", []).append({"base_sha": rec["base_sha"], **rec["verify"]})
+    rec["verify"] = verify(base, changes, d / f"reverify-{datetime.now():%H%M%S}", rec["batch"])
+    rec["base_sha"], rec["status"] = base, "ok" if rec["verify"]["ok"] else "verify_failed"
+    write_json(d / "record.json", rec)
+    print_run(rec, d)
+
+
 def cmd_run(a) -> None:
     need_image()
     batch = load_batch(a.batch)
+    if a.fake == "copy" and a.batch > 1:
+        sys.exit("只有批 1 有参考解。批 2 起的假模型只有 --fake evil")
+    limits = {**DEFAULTS, **batch.get("limits", {}), **{k: v for k in DEFAULTS if (v := getattr(a, k)) is not None}}
     git("fetch", "-q", "origin")
     parent, start = None, {}
     if a.from_run:
@@ -421,6 +574,8 @@ def cmd_run(a) -> None:
         start = read_json(find_run(a.from_run) / "changes.json")
     # 打回重做时沿用原来的起点，这样两次的改动才能放在一起比
     base = parent["base_sha"] if parent else git("rev-parse", "origin/master")
+    if not a.fake and level_of(base) != a.batch - 1:
+        sys.exit(f"master 做到批 {level_of(base)}，不能跑批 {a.batch}：上一批要先合并，已经合并过的批次不重跑")
     task = batch["task"]
     if a.feedback:
         task += ("\n\n## 审查意见\n\n`src/` 里是你上一次的结果。只按下面的意见修改，其他地方不要动。\n\n"
@@ -441,15 +596,16 @@ def cmd_run(a) -> None:
     open_up(out)
     rec = {"run": d.name, "batch": a.batch, "title": batch["title"], "status": "error", "fake": a.fake, "model": a.model,
            "base_sha": base, "migrator_sha": git("rev-parse", "HEAD"), "parent": parent and parent["run"],
-           "task": task, "started": datetime.now().isoformat(timespec="seconds")}
+           "task": task, "limits": limits, "started": datetime.now().isoformat(timespec="seconds")}
     print(f"{d.name}：起点 {base[:7]}，模型 {'假模型 ' + a.fake if a.fake else a.model}，Agent 在 container 里跑……")
     changes: dict[str, str | None] = {}
     try:
         try:
-            proxy_up(logs, a.model, a.max_requests, a.fake)
-            r = in_box(agent_args(f"migrator-agent-{secrets.token_hex(3)}", work, out), "python", "/opt/agent/agent_in_box.py",
-                       "--task-file", "/out/task.md", "--model", a.model, "--max-turns", str(a.max_turns),
-                       "--budget", str(a.budget), "--record-chars", "3000", timeout=a.minutes * 60)
+            proxy_up(logs, a.model, limits["requests"], a.fake)
+            extra = {"VERIFY_BATCH": str(a.batch), **(sql_up(d / "bak", base) if a.batch >= 2 else {})}
+            r = in_box(agent_args(f"migrator-agent-{secrets.token_hex(3)}", work, out, extra), "python", "/opt/agent/agent_in_box.py",
+                       "--task-file", "/out/task.md", "--model", a.model, "--max-turns", str(limits["turns"]),
+                       "--budget", str(limits["budget"]), "--record-chars", "3000", timeout=limits["minutes"] * 60)
         finally:
             proxy_down()
         rec["proxy"] = proxy_summary(logs / "proxy.jsonl")
@@ -460,7 +616,7 @@ def cmd_run(a) -> None:
             raise Refused("agent_error", f"没有运行记录（container exit {r.returncode}）：{r.stderr[-800:]}")
         box, res = read_box(f)
         rec.update(tool_calls=box.get("tool_calls", []), turns=res.get("num_turns"), cost=res.get("total_cost_usd"),
-                   usage=res.get("usage"), seconds=box.get("seconds"), subtype=res.get("subtype"),
+                   usage=res.get("usage"), peak_prompt=box.get("peak_prompt"), seconds=box.get("seconds"), subtype=res.get("subtype"),
                    answer=res.get("final", ""), init=box.get("init"), exception=box.get("exception"))
         if bad:
             raise Refused("rejected", "；".join(bad[:10]))
@@ -471,7 +627,7 @@ def cmd_run(a) -> None:
             raise Refused("leak", "改动或回答里有像密钥的字符串")
         print("Agent 做完了，在干净的副本上验收……")
         overlay(d / "review", changes)               # 给人看的：直接来自要发布的内容，不经过验收 container
-        rec["verify"] = verify(base, changes, d / "verify")
+        rec["verify"] = verify(base, changes, d / "verify", a.batch)
         rec["status"] = "ok" if rec["verify"]["ok"] else "verify_failed"
     except Refused as e:
         rec["status"], rec["why"] = e.status, str(e)
@@ -494,7 +650,8 @@ def print_run(rec: dict, d: Path) -> None:
         u = rec.get("usage") or {}
         read = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
         print(f"轮数 {rec['turns']}　${rec['cost']:.4f}　{rec['seconds']}s　输入 {read:,}（缓存命中 "
-              f"{u.get('cache_read_input_tokens') or 0:,}）　输出 {u.get('output_tokens') or 0:,}")
+              f"{u.get('cache_read_input_tokens') or 0:,}）　输出 {u.get('output_tokens') or 0:,}"
+              f"　最长的一次 prompt {rec.get('peak_prompt') or 0:,}")
     print(f"改了 {len(rec.get('changed', []))} 个文件　keyproxy {json.dumps(rec.get('proxy', {}), ensure_ascii=False)}")
     if v := rec.get("verify"):
         print(f"验收：{'通过' if v['ok'] else '没通过'}（{v['seconds']}s）\n" + "\n".join("  " + x for x in v["output"].splitlines()[-12:]))
@@ -566,6 +723,8 @@ def cmd_publish(a) -> None:
         if git("ls-tree", rec["base_sha"], allow):
             git("checkout", rec["base_sha"], "--", allow, cwd=wt)
         overlay(wt, changes)
+        if rec["batch"] >= 2:
+            (wt / LEVEL).write_bytes(f"{rec['batch']}\n".encode())
         # -f：根目录 .gitignore 的 **/packages/* 在 Windows 上会连 Packages/ 一起忽略
         git("add", "-Af", "--", allow, cwd=wt)
         msg = (f"{title}\n\nAgent-Run: {rec['run']}\nAgent-Model: {rec['model']}\n")
@@ -601,6 +760,8 @@ def cmd_review(a) -> None:
     else:
         if not a.verdict or ("start" not in rev and a.minutes is None):
             sys.exit("done 要有 --verdict，而且先 start 过（或用 --minutes）")
+        if len(a.note.strip()) < 10:
+            sys.exit("--note 要写你自己看到的东西，至少 10 个字：看了哪里、为什么能合并或不能")
         mins = a.minutes if a.minutes is not None else (now - datetime.fromisoformat(rev["start"])).total_seconds() / 60
         rev.update(minutes=round(mins, 1), verdict=a.verdict, note=a.note)
         print(f"审查 {rev['minutes']} 分钟，结论 {a.verdict}")
@@ -609,12 +770,12 @@ def cmd_review(a) -> None:
 
 def cmd_report(a) -> None:
     total: dict[int, list[float]] = {}
-    print("run | 模型 | 状态 | 轮数 | $ | Agent 秒 | 验收秒 | 文件 | 审查分钟 | 结论")
+    print("run | 模型 | 状态 | 轮数 | $ | 最长 prompt | Agent 秒 | 验收秒 | 文件 | 审查分钟 | 结论")
     for f in sorted(RUNS.glob("*-b[0-9][0-9]*/record.json")):
         r = read_json(f)
         rev = r.get("review", {})
         row = [r["run"], f"fake:{r['fake']}" if r["fake"] else r["model"], r["status"], r.get("turns"),
-               None if r.get("cost") is None or r["fake"] else f"{r['cost']:.4f}", r.get("seconds"),
+               None if r.get("cost") is None or r["fake"] else f"{r['cost']:.4f}", r.get("peak_prompt"), r.get("seconds"),
                r.get("verify", {}).get("seconds"), len(r.get("changed", [])), rev.get("minutes"), rev.get("verdict")]
         print(" | ".join("" if x is None else str(x) for x in row))
         if not r["fake"]:
@@ -645,6 +806,7 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="迁移 Agent 的外层程序")
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("build").set_defaults(fn=cmd_build)
+    s.add_parser("selftest").set_defaults(fn=cmd_selftest)
     g = s.add_parser("gate")
     g.add_argument("cases", nargs="*", metavar="case", help=" / ".join(GATE))
     g.set_defaults(fn=cmd_gate)
@@ -654,11 +816,17 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--model", default=MODEL)
     r.add_argument("--from", dest="from_run")
     r.add_argument("--feedback")
-    r.add_argument("--max-turns", type=int, default=60)
-    r.add_argument("--max-requests", type=int, default=120)
-    r.add_argument("--budget", type=float, default=1.0, help="交给 CLI 的预算，美元；硬上限是 --max-requests")
-    r.add_argument("--minutes", type=int, default=30)
+    r.add_argument("--max-turns", dest="turns", type=int, help="这四个不写就用 batches/NN.json 里的 limits")
+    r.add_argument("--max-requests", dest="requests", type=int)
+    r.add_argument("--budget", type=float, help="交给 CLI 的预算，美元；硬上限是 --max-requests")
+    r.add_argument("--minutes", type=int)
     r.set_defaults(fn=cmd_run)
+    re_v = s.add_parser("reverify")
+    re_v.add_argument("run")
+    re_v.set_defaults(fn=cmd_reverify)
+    mu = s.add_parser("mutate")
+    mu.add_argument("run")
+    mu.set_defaults(fn=cmd_mutate)
     pub = s.add_parser("publish")
     pub.add_argument("run")
     pub.set_defaults(fn=cmd_publish)
