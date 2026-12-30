@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using InstantDelivery.Api.Accounts;
+using InstantDelivery.Api.Email;
 using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Pricing;
 using InstantDelivery.Domain;
@@ -79,6 +80,18 @@ if (!string.IsNullOrWhiteSpace(keysPath))
 }
 
 builder.Services.AddSingleton<IPricingStrategy, RegularPricingStrategy>();
+
+// 邮件：Email:Host 有值才用 SmtpClient 真发；没有就只写一条日志（正文不进日志）。
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+if (string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
+{
+    builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
+builder.Services.AddScoped<RegistrationMailer>();
 
 var app = builder.Build();
 
