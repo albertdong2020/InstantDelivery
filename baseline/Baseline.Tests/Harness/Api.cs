@@ -15,7 +15,9 @@ public enum As { Anonymous, Admin, Employee, Courier, Customer }
 /// </summary>
 public static class Api
 {
-    private static readonly HttpClient Http = new() { BaseAddress = Settings.BaseUrl, Timeout = TimeSpan.FromSeconds(60) };
+    // No cookie jar: the harness sends each account's cookie itself, like the bearer tokens.
+    // No redirects: an API that answers "go to the login page" must not look like a 200.
+    private static readonly HttpClient Http = new(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { BaseAddress = Settings.BaseUrl, Timeout = TimeSpan.FromSeconds(60) };
     private static readonly Dictionary<As, string> Tokens = new();
 
     public static readonly (As Who, string User, string Password)[] Accounts =
@@ -52,9 +54,13 @@ public static class Api
     public static Task<HttpResponseMessage> PostEmpty(string path, As who = As.Anonymous) =>
         Send(new HttpRequestMessage(HttpMethod.Post, path), who);
 
-    /// <summary>POST /Token with the OAuth password grant, as both old clients do.</summary>
+    /// <summary>
+    /// Log in. Old API: POST /Token with the OAuth password grant, as both old
+    /// clients do. New API: POST /Account/Login, same form fields, same answer
+    /// to a wrong password (Token/WrongPassword.json).
+    /// </summary>
     public static Task<HttpResponseMessage> RequestToken(string user, string password) =>
-        Http.PostAsync("Token", new FormUrlEncodedContent(new Dictionary<string, string>
+        Http.PostAsync(Settings.CookieLogin ? "Account/Login" : "Token", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "password",
             ["username"] = user,
@@ -71,12 +77,39 @@ public static class Api
         var text = await login.Content.ReadAsStringAsync();
         Assert.True(login.IsSuccessStatusCode, $"Login as {user} failed: {(int)login.StatusCode} {text}");
         var req = new HttpRequestMessage(HttpMethod.Get, path);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer",
-            JsonDocument.Parse(text).RootElement.GetProperty("access_token").GetString());
+        SignIn(req, Credential(login, text));
         return await Http.SendAsync(req);
     }
 
-    /// <summary>Tokens survive a database restore (they are not stored in the DB), so cache them.</summary>
+    /// <summary>What a successful login gives the caller: "name=value" of the cookies, or the access token.</summary>
+    private static string Credential(HttpResponseMessage login, string body)
+    {
+        if (!Settings.CookieLogin)
+            return JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()!;
+        var cookies = login.Headers.TryGetValues("Set-Cookie", out var all) ? all.Select(c => c.Split(';')[0]).ToList() : [];
+        Assert.True(cookies.Count > 0, "Login succeeded but set no cookie.");
+        return string.Join("; ", cookies);
+    }
+
+    private static void SignIn(HttpRequestMessage req, string credential)
+    {
+        if (Settings.CookieLogin)
+            req.Headers.Add("Cookie", credential);
+        else
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+    }
+
+    /// <summary>For CookieTests: any headers, any credential, nothing added.</summary>
+    public static Task<HttpResponseMessage> Raw(HttpMethod verb, string path, HttpContent? body, string? cookie,
+        params (string Name, string Value)[] headers)
+    {
+        var req = new HttpRequestMessage(verb, path) { Content = body };
+        if (cookie is not null) req.Headers.Add("Cookie", cookie);
+        foreach (var (name, value) in headers) req.Headers.Add(name, value);
+        return Http.SendAsync(req);
+    }
+
+    /// <summary>Tokens and cookies survive a database restore (they are not stored in the DB), so cache them.</summary>
     public static async Task<string> Token(As who)
     {
         if (Tokens.TryGetValue(who, out var cached))
@@ -86,7 +119,7 @@ public static class Api
         var text = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode)
             throw new InvalidOperationException($"Login as {user} failed: {(int)resp.StatusCode} {text}");
-        var token = JsonDocument.Parse(text).RootElement.GetProperty("access_token").GetString()!;
+        var token = Credential(resp, text);
         Tokens[who] = token;
         return token;
     }
@@ -120,7 +153,7 @@ public static class Api
     private static async Task<HttpResponseMessage> Send(HttpRequestMessage req, As who)
     {
         if (who != As.Anonymous)
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await Token(who));
+            SignIn(req, await Token(who));
 
         // Set before sending: a request that times out may still have written.
         var wasDirty = Database.Dirty;

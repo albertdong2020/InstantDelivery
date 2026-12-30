@@ -273,3 +273,10 @@ def test_reverify_keeps_the_changes_and_moves_the_base(monkeypatch, tmp_path):
 def test_role_mutant_leaves_valid_code(attr):
     x = next(x for x in m.load_batch(8)["mutants"] if x["name"] == "role")
     assert re.sub(x["find"], x["put"], attr) == "[Authorize]"
+
+
+def test_cookie_rules_are_counted():
+    """verify.sh 里写死了用例数：加了用例忘了改，就会一直红。"""
+    text = (m.REPO / "baseline/Baseline.Tests/Tests/CookieTests.cs").read_text(encoding="utf-8")
+    n = text.count("[Fact(") + text.count("[InlineData(")
+    assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")

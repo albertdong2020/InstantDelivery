@@ -67,12 +67,12 @@ if [ "$batch" -ge 3 ]; then
 
   echo "== 起新 API"
   out="$PWD/src/InstantDelivery.Api/bin/Release/net11.0"
-  export BASELINE_URL="http://127.0.0.1:5080/"
+  export BASELINE_URL="http://127.0.0.1:5080/" BASELINE_AUTH=cookie
   (
     cd "$out"
     ASPNETCORE_URLS=http://127.0.0.1:5080 ASPNETCORE_ENVIRONMENT=Production Logging__LogLevel__Default=Warning \
     ConnectionStrings__DbConnection="$BASELINE_SQL;Database=InstantDeliveryDb;MultipleActiveResultSets=true;Pooling=false" \
-    Jwt__Key="$(head -c 48 /dev/urandom | base64 -w0)" exec dotnet InstantDelivery.Api.dll
+    exec dotnet InstantDelivery.Api.dll
   ) >"$tool/api.log" 2>&1 &
   api=$!
   for i in $(seq 60); do
@@ -90,5 +90,11 @@ if [ "$batch" -ge 3 ]; then
   got=$(sort -u "$tool/ran.txt" | wc -l)
   echo "基线：运行了 $got 个用例，应有 $want 个"
   [ "$got" -eq "$want" ]
+
+  echo "== 登录 Cookie 的规则"
+  dotnet "$tests" -noColor -explicit only -class Baseline.Tests.Tests.CookieTests >"$tool/cookie.log" 2>&1 || true
+  if ! grep -q 'Total: 11, Errors: 0, Failed: 0, Skipped: 0' "$tool/cookie.log"; then
+    tail -60 "$tool/cookie.log"; exit 1
+  fi
 fi
 echo "== 验收通过（批 $batch）"
