@@ -18,6 +18,17 @@ public static class Settings
     public static string SqlServer { get; } =
         Env("BASELINE_SQL", @"Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true");
 
+    /// <summary>
+    /// How the API under test knows who is calling. "bearer" (default): the old
+    /// API, POST /Token. "cookie": the new API, POST /Account/Login.
+    /// </summary>
+    public static bool CookieLogin { get; } = Env("BASELINE_AUTH", "bearer") switch
+    {
+        "bearer" => false,
+        "cookie" => true,
+        var other => throw new InvalidOperationException($"BASELINE_AUTH={other}: use bearer or cookie"),
+    };
+
     /// <summary>Run only the cases of migration batches up to this one. 0 = all of them (the default).</summary>
     public static int Batch { get; } = int.Parse(Env("BASELINE_BATCH", "0"));
 
