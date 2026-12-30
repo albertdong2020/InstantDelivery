@@ -75,10 +75,9 @@ namespace InstantDelivery.Api.Controllers
                 return ApiResults.Empty(400);
             }
             var model = _context.VehicleModels.Find(newVehicle.VehicleModelId);
-            // 照老的 AutoMapper：Id 也一起复制（AddVehicleDto 上有 Id）
+            // 不复制 AddVehicleDto.Id：EF6 会忽略它，EF Core 会把它插进自增列而报错
             var vehicle = new Vehicle
             {
-                Id = newVehicle.Id,
                 RegistrationNumber = newVehicle.RegistrationNumber,
                 VehicleModel = model,
             };

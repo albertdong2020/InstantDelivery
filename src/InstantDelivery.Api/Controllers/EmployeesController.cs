@@ -236,7 +236,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>照老的 AutoMapper（Employee ⇄ EmployeeDto）复制字段；角色不复制（Employee 上没有）。</summary>
         private static void CopyFields(EmployeeDto source, Employee target)
         {
-            target.Id = source.Id;
+            // 不复制 Id：新增时由数据库生成（EF Core 会把它插进自增列而报错），修改时本来就相同
             target.FirstName = source.FirstName;
             target.Gender = source.Gender;
             target.LastName = source.LastName;
