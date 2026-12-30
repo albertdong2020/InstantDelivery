@@ -226,6 +226,7 @@ public class CustomersTests : ApiTest
 
     private static object Package(int weight) => new
     {
+        Id = 7, // ignored: the database gives the next number
         Weight = weight,
         Height = 10,
         Width = 20,
