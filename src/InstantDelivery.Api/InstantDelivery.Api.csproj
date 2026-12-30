@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>InstantDelivery.Api</RootNamespace>
+    <AssemblyName>InstantDelivery.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InstantDelivery.Domain\InstantDelivery.Domain.csproj" />
+    <ProjectReference Include="..\InstantDelivery.Model\InstantDelivery.Model.csproj" />
+  </ItemGroup>
+
+</Project>

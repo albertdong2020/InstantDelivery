@@ -2,4 +2,5 @@
   <Project Path="InstantDelivery.Common/InstantDelivery.Common.csproj" />
   <Project Path="InstantDelivery.Model/InstantDelivery.Model.csproj" />
   <Project Path="InstantDelivery.Domain/InstantDelivery.Domain.csproj" />
+  <Project Path="InstantDelivery.Api/InstantDelivery.Api.csproj" />
 </Solution>
