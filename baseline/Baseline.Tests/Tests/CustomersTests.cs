@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Baseline.Tests.Harness;
 
@@ -130,15 +129,8 @@ public class CustomersTests : ApiTest
         using var registered = await Api.Post("Customers/Register", Registration("baselinenew"));
         await Golden.Check("Customers/Register", registered);
 
-        using var login = await Api.RequestToken("baselinenew", Password);
-        var json = await login.Content.ReadAsStringAsync();
-        Assert.True(login.IsSuccessStatusCode, $"New customer cannot log in: {(int)login.StatusCode} {json}");
-        var token = JsonDocument.Parse(json).RootElement.GetProperty("access_token").GetString();
-
-        // Api only knows the seed accounts, so this request is built by hand.
-        using var http = new HttpClient { BaseAddress = Settings.BaseUrl };
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        using var profile = await http.GetAsync("Customers/Profile");
+        // GetAs logs in the way the API under test expects: bearer token (old) or cookie (new).
+        using var profile = await Api.GetAs("baselinenew", Password, "Customers/Profile");
         await Golden.Check("Customers/Profile-AfterRegister", profile);
 
         await FrozenDatabase.Fresh();
