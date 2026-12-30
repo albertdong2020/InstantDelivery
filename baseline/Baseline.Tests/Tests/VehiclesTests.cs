@@ -54,7 +54,7 @@ public class VehiclesTests : ApiTest
         await FrozenDatabase.Fresh();
 
         using var created = await Api.Post("Vehicles",
-            new { RegistrationNumber = "BASE001", VehicleModelId = 2 }, As.Employee);
+            new { Id = 7, RegistrationNumber = "BASE001", VehicleModelId = 2 }, As.Employee); // the Id is ignored
         await Golden.Check("Vehicles/Add", created);
         using var read = await Api.Get("Vehicles/31", As.Employee); // the answer has no id; 30 is the last one
         await Golden.Check("Vehicles/31-AfterAdd", read);

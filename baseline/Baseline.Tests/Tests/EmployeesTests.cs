@@ -238,6 +238,7 @@ public class EmployeesTests : ApiTest
 
     private static object NewEmployee(string firstName) => new
     {
+        Id = 7, // ignored: the database gives the next number
         FirstName = firstName,
         LastName = "Żyła",
         Gender = "Female",
