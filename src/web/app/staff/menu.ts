@@ -3,6 +3,9 @@
 import type { ComponentType } from 'react';
 import { role } from '../shared/roles';
 import { pl } from '../text/pl';
+import { EmployeeAddPage } from './EmployeeAddPage';
+import { EmployeePackagesPage } from './EmployeePackagesPage';
+import { EmployeesPage } from './EmployeesPage';
 import { PasswordPage } from './PasswordPage';
 import { SoonPage } from './SoonPage';
 import { UsersPage } from './UsersPage';
@@ -25,9 +28,9 @@ export const staffPages: StaffPage[] = [
   { name: 'users', path: 'users', group: pl.groupAdmin, label: pl.menuUsers, roles: admin, Page: UsersPage },
   { name: 'password', path: 'password', group: pl.groupAccount, label: pl.menuPassword, roles: everyone, Page: PasswordPage },
 
-  { name: 'employees', path: 'employees', group: pl.groupHr, label: pl.menuGeneral, roles: clerk, Page: SoonPage },
-  { name: 'employees-new', path: 'employees/new', group: pl.groupHr, label: pl.menuEmployeesNew, roles: clerk, Page: SoonPage },
-  { name: 'employees-packages', path: 'employees/packages', group: pl.groupHr, label: pl.menuEmployeesPackages, roles: clerk, Page: SoonPage },
+  { name: 'employees', path: 'employees', group: pl.groupHr, label: pl.menuGeneral, roles: clerk, Page: EmployeesPage },
+  { name: 'employees-new', path: 'employees/new', group: pl.groupHr, label: pl.menuEmployeesNew, roles: clerk, Page: EmployeeAddPage },
+  { name: 'employees-packages', path: 'employees/packages', group: pl.groupHr, label: pl.menuEmployeesPackages, roles: clerk, Page: EmployeePackagesPage },
   { name: 'employees-vehicles', path: 'employees/vehicles', group: pl.groupHr, label: pl.menuEmployeesVehicles, roles: clerk, Page: SoonPage },
   { name: 'vehicles', path: 'vehicles', group: pl.groupVehicles, label: pl.menuGeneral, roles: clerk, Page: SoonPage },
   { name: 'vehicles-new', path: 'vehicles/new', group: pl.groupVehicles, label: pl.menuVehiclesNew, roles: clerk, Page: SoonPage },
