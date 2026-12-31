@@ -76,7 +76,67 @@ export const pl = {
     Delivered: 'Paczka dostarczona',
   } as Record<string, string>,
 
-  // 门户（占位）
-  portalTitle: 'Portal klienta',
+  // 门户外壳
+  toggleMenu: 'Menu',
+  navPackages: 'Moje przesyłki',
+  navSend: 'Nadaj paczkę',
+  navStatistics: 'Statystyki',
+  navProfile: 'Mój profil',
+  logout: 'Wyloguj',
   portalSoon: 'Ta strona jest w przygotowaniu.',
+
+  // 表单通用
+  saveFailed: 'Nie udało się zapisać. Spróbuj ponownie później.',
+  passwordMin: 'Hasło musi składać się z co najmniej 6 znaków',
+  passwordsDiffer: 'Hasła muszą się zgadzać',
+  badEmail: 'Wprowadź poprawny adres email',
+  firstName: 'Imię',
+  lastName: 'Nazwisko',
+  phoneNumber: 'Numer telefonu',
+  street: 'Ulica',
+  number: 'Numer domu',
+  postalCode: 'Kod pocztowy',
+  city: 'Miejscowość',
+  state: 'Województwo',
+  country: 'Kraj',
+
+  // 登录
+  username: 'Nazwa użytkownika',
+  password: 'Hasło',
+  login: 'Zaloguj',
+  loginFailed: 'Nieprawidłowa nazwa użytkownika lub hasło',
+  noAccount: 'Nie posiadasz jeszcze konta?',
+  signupLink: 'Zarejestruj się',
+
+  // 注册
+  signupTitle: 'Dołącz do Instant Delivery',
+  userName: 'Nazwa użytkownika',
+  email: 'Email',
+  confirmPassword: 'Potwierdź hasło',
+  dateOfBirth: 'Data urodzenia',
+  gender: 'Płeć',
+  genderMale: 'Mężczyzna',
+  genderFemale: 'Kobieta',
+  signupSubmit: 'Zarejestruj się',
+  accountCreatedTitle: 'Twoje konto zostało utworzone',
+  accountCreatedText: 'Witamy wśród grona klientów Instant Delivery. Możesz od razu zalogować się za pomocą podanych nazwy użytkownika oraz hasła.',
+  goToLogin: 'Przejdź do logowania',
+
+  // 我的资料
+  profileTitle: 'Mój profil',
+  rank: 'Ranga',
+  profileChange: 'Zmień dane',
+  profileSave: 'Zmień dane',
+  profileSaved: 'Dane zostały zmienione',
+  profileFailed: 'Niepoprawne dane',
+
+  // 修改密码
+  passwordChange: 'Zmień hasło',
+  currentPassword: 'Stare Hasło',
+  newPassword: 'Nowe hasło',
+  confirmNewPassword: 'Potwierdź nowe hasło',
+  changePassword: 'Zmień hasło',
+  passwordChanged: 'Hasło zostało zmienione',
+  wrongPassword: 'Niepoprawne hasło',
+  passwordFailed: 'Nie udało się zmienić hasła. Spróbuj ponownie później.',
 };

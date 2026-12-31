@@ -17,6 +17,19 @@ export const matches = (pattern: RegExp, message: string): Rule => ({
   ok: (value) => pattern.test(value),
 });
 
+export const minLength = (min: number, message: string): Rule => ({
+  message,
+  ok: (value) => value.length >= min,
+});
+
+export const same = (other: string, message: string): Rule => ({
+  message,
+  ok: (value) => value === other,
+});
+
+/** 没填（去掉空格后为空）的选填字段，发给 API 时传 null */
+export const orNull = (value: string): string | null => (value.trim() === '' ? null : value);
+
 export const between = (min: number, max: number, message: string): Rule => ({
   message,
   ok: (value) => {
