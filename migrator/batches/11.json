@@ -1,0 +1,45 @@
+{
+  "title": "批 11：员工门户——外壳、登录、菜单、修改密码、用户角色",
+  "allow": "src/",
+  "scope": "src/web/app/",
+  "suffixes": [
+    ".tsx",
+    ".ts",
+    ".css"
+  ],
+  "packages": {},
+  "screens": [
+    "docs/screens/admin/"
+  ],
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 120,
+    "requests": 240,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "one-role",
+      "what": "不管谁登录，都当成行政员工",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "one-role"
+    },
+    {
+      "name": "no-sort",
+      "what": "点表头不排序",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "no-sort"
+    },
+    {
+      "name": "lost-writes",
+      "what": "页面说成功，其实什么都没存",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "lost-writes"
+    }
+  ]
+}

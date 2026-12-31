@@ -1,0 +1,38 @@
+{
+  "title": "批 12b：员工门户·行政——车辆和分配",
+  "allow": "src/",
+  "scope": "src/web/app/",
+  "suffixes": [
+    ".tsx",
+    ".ts",
+    ".css"
+  ],
+  "packages": {},
+  "screens": [
+    "docs/screens/employee/"
+  ],
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 120,
+    "requests": 240,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "no-filters",
+      "what": "筛选条件没有送到 API",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "no-filters"
+    },
+    {
+      "name": "lost-writes",
+      "what": "页面说成功，其实什么都没存",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "lost-writes"
+    }
+  ]
+}
