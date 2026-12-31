@@ -140,6 +140,52 @@ export const pl = {
   wrongPassword: 'Niepoprawne hasło',
   passwordFailed: 'Nie udało się zmienić hasła. Spróbuj ponownie później.',
 
+  // 通用按钮
+  cancel: 'Anuluj',
+  save: 'Zapisz',
+  edit: 'Edytuj',
+  role: 'Rola',
+
+  // 员工门户：登录和首页
+  staffLoginTitle: 'Panel pracowników',
+  loginEmpty: 'Podaj nazwę użytkownika i hasło',
+  staffLoginFailed: 'Niepoprawna nazwa użytkownika lub hasło',
+  staffHomeTitle: 'Panel pracowników',
+  staffHomeText: 'Wybierz pozycję z menu po lewej stronie.',
+  staffSoon: 'Ta strona jest w przygotowaniu.',
+
+  // 员工门户：菜单分组和菜单项（老界面的 Header 和 Content）
+  groupAdmin: 'Panel administratora',
+  groupHr: 'Kadry',
+  groupVehicles: 'Pojazdy',
+  groupPackages: 'Przesyłki',
+  groupStatistics: 'Zestawienia',
+  groupAccount: 'Konto',
+  groupCourier: 'Panel kuriera',
+  menuGeneral: 'Ogólne',
+  menuUsers: 'Zarządzaj grupami użytkowników',
+  menuPassword: 'Zmień hasło',
+  menuEmployeesNew: 'Dodaj pracownika',
+  menuEmployeesPackages: 'Obsługiwane przesyłki',
+  menuEmployeesVehicles: 'Używane pojazdy',
+  menuVehiclesNew: 'Dodaj pojazd',
+  menuVehiclesAssign: 'Zarządzaj pojazdami',
+  menuPackagesNew: 'Dodaj przesyłkę',
+  menuStatisticsFinance: 'Zestawienie budżetowe',
+  menuStatisticsGeneral: 'Zestawienie ilościowe',
+  menuProfile: 'Twój profil',
+  menuTasks: 'Przeglądaj zlecenia',
+  menuMap: 'Wyświetl mapę',
+
+  // 员工门户：用户列表和修改角色
+  changeRoleTitle: 'Zmiana roli użytkownika',
+  roleNames: {
+    Admin: 'Administrator',
+    Courier: 'Kurier',
+    AdministrativeEmployee: 'Pracownik administracyjny',
+    Customer: 'Klient',
+  } as Record<string, string>,
+
   // 分页
   pagePrev: 'Poprzednia',
   pageNext: 'Następna',

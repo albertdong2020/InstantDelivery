@@ -8,6 +8,8 @@ type Status = 'checking' | 'in' | 'out';
 
 export interface Session {
   status: Status;
+  /** 已登录时是允许的角色里的第一个（和老代码的 roles.FirstOrDefault() 一样）；没登录是 null */
+  role: number | null;
   logIn: (username: string, password: string) => Promise<boolean>;
   logOut: () => Promise<void>;
 }
@@ -33,6 +35,7 @@ async function logOutQuietly(): Promise<void> {
 /** allowed 是允许进入的角色（见 shared/roles.ts）。判断做完之前显示“正在加载”，不闪出登录页。 */
 export function SessionProvider({ allowed, children }: { allowed: number[]; children: ReactNode }) {
   const [status, setStatus] = useState<Status>('checking');
+  const [role, setRole] = useState<number | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -42,7 +45,9 @@ export function SessionProvider({ allowed, children }: { allowed: number[]; chil
       if (!current) {
         return;
       }
-      if (roles?.some((r) => allowed.includes(r))) {
+      const chosen = roles?.find((r) => allowed.includes(r));
+      if (chosen !== undefined) {
+        setRole(chosen);
         setStatus('in');
         return;
       }
@@ -67,7 +72,9 @@ export function SessionProvider({ allowed, children }: { allowed: number[]; chil
       return false;
     }
     const roles = await fetchRoles();
-    if (roles?.some((r) => allowed.includes(r))) {
+    const chosen = roles?.find((r) => allowed.includes(r));
+    if (chosen !== undefined) {
+      setRole(chosen);
       setStatus('in');
       return true;
     }
@@ -77,10 +84,11 @@ export function SessionProvider({ allowed, children }: { allowed: number[]; chil
 
   const logOut = async (): Promise<void> => {
     await logOutQuietly();
+    setRole(null);
     setStatus('out');
   };
 
-  const session: Session = { status, logIn, logOut };
+  const session: Session = { status, role, logIn, logOut };
   return (
     <SessionContext.Provider value={session}>
       {status === 'checking' ? <p className="container py-4">{pl.loading}</p> : children}
