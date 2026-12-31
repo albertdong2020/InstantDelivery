@@ -31,7 +31,7 @@ export function PackageFacts({ pkg, deliverer }: Props) {
       {facts.map(({ name, label, value }) => (
         <div className="col-sm-6" key={name}>
           <dt>{label}</dt>
-          <dd data-testid={`value-${name}`}>{value}</dd>
+          <dd data-testid={`value-${name}`} translate={name === 'cost' ? 'no' : undefined}>{value}</dd>
         </div>
       ))}
     </dl>

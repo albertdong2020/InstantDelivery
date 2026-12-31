@@ -84,6 +84,28 @@ test('editing and deleting a car', async ({ page, api }) => {
   expect(await find(api, car.registrationNumber)).toBeUndefined();
 });
 
+test('on a phone the whole edit button is visible', async ({ page }) => {
+  await page.route('**/api/Employees/Vehicles/Page*', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    // long names and a plate, whatever the database holds
+    Object.assign(body.pageCollection[0], { firstName: 'Maksymilian', lastName: 'Andrzejewski', vehicle: { registrationNumber: 'WWW4000PL', brand: 'Skoda', model: 'Octavia' } });
+    await route.fulfill({ response, json: body });
+  });
+  await signIn(page, 'employee');
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/staff/vehicles/assign');
+  const first = t(page, 'row').first();
+  await expect(first).toContainText('Maksymilian Andrzejewski');
+  await shot(page, '12b-assign-phone');
+  // the table scrolls sideways inside its wrapper, so toBeVisible() passes even when the button is cut off
+  const { button, wrapper } = await t(first, 'edit').evaluate((e) => ({
+    button: e.getBoundingClientRect().right, wrapper: e.closest('.table-responsive').getBoundingClientRect().right,
+  }));
+  expect(button).toBeLessThanOrEqual(wrapper);
+  expect(wrapper).toBeLessThanOrEqual(393);
+});
+
 test('giving a courier a car and taking it back', async ({ page, api }) => {
   const car = await create(api);
   const office = await api('employee');

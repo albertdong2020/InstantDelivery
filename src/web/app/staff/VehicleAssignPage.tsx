@@ -36,8 +36,9 @@ export function VehicleAssignPage() {
         <table className="table table-hover align-middle">
           <thead>
             <tr>
-              <th scope="col">{pl.firstName}</th>
-              <th scope="col">{pl.lastName}</th>
+              {/* 手机上姓和名合成一列，给“编辑”按钮留出位置 */}
+              <th scope="col">{pl.firstName}<span className="d-md-none"> / {pl.lastName}</span></th>
+              <th scope="col" className="d-none d-md-table-cell">{pl.lastName}</th>
               <th scope="col">{pl.vehRegistration}</th>
               <th scope="col" className="d-none d-md-table-cell">{pl.vehBrand}</th>
               <th scope="col" className="d-none d-md-table-cell">{pl.vehModel}</th>
@@ -47,8 +48,11 @@ export function VehicleAssignPage() {
           <tbody>
             {page.rows.map((employee) => (
               <tr key={employee.id} data-testid="row" data-id={employee.id}>
-                <td data-testid="cell-firstName">{employee.firstName}</td>
-                <td data-testid="cell-lastName">{employee.lastName}</td>
+                <td>
+                  <span data-testid="cell-firstName">{employee.firstName}</span>
+                  <span className="d-md-none"> {employee.lastName}</span>
+                </td>
+                <td data-testid="cell-lastName" className="d-none d-md-table-cell">{employee.lastName}</td>
                 <td data-testid="cell-registrationNumber">{employee.vehicle?.registrationNumber ?? ''}</td>
                 <td data-testid="cell-brand" className="d-none d-md-table-cell">{employee.vehicle?.brand ?? ''}</td>
                 <td data-testid="cell-model" className="d-none d-md-table-cell">{employee.vehicle?.model ?? ''}</td>
