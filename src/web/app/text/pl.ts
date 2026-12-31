@@ -139,4 +139,52 @@ export const pl = {
   passwordChanged: 'Hasło zostało zmienione',
   wrongPassword: 'Niepoprawne hasło',
   passwordFailed: 'Nie udało się zmienić hasła. Spróbuj ponownie później.',
+
+  // 分页
+  pagePrev: 'Poprzednia',
+  pageNext: 'Następna',
+  pageLabel: 'Strona',
+  pageOf: 'z',
+  perPage: 'Na stronie',
+  pagination: 'Stronicowanie',
+
+  // 我的包裹
+  colId: 'Numer',
+  colStatus: 'Status',
+  colAddress: 'Adres',
+  colWeight: 'Waga',
+  colDimensions: 'Wymiary',
+  weightUnit: 'kg',
+  dimensionsUnit: 'cm',
+
+  // 寄件
+  sendTitle: 'Nadaj paczkę',
+  stepAddress: 'Dane adresowe',
+  stepDimensions: 'Wymiary',
+  stepSummary: 'Podsumowanie',
+  senderHeading: 'Nadawca',
+  recipientHeading: 'Odbiorca',
+  recipientName: 'Imię i nazwisko',
+  next: 'Dalej',
+  sendSubmit: 'Nadaj paczkę',
+  sendFailed: 'Wystąpił błąd podczas nadawania paczki',
+  dimensionsHeading: 'Wymiary',
+  lengthShort: 'Długość',
+  widthShort: 'Szerokość',
+  heightShort: 'Wysokość',
+  weightShort: 'Waga',
+  paymentMethod: 'Sposób płatności',
+  paymentOnDelivery: 'Płatność przy odbiorze',
+  totalCost: 'Łączny koszt',
+
+  // 统计
+  statisticsTitle: 'Ilość nadanych paczek',
+  thisWeek: 'Ten tydzień',
+  thisYear: 'Ten rok',
+  packagesSeries: 'Ilość paczek',
+  weekDays: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
+  months: [
+    'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec',
+    'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień',
+  ],
 };
