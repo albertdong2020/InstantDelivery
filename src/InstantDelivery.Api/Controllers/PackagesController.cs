@@ -311,45 +311,6 @@ namespace InstantDelivery.Api.Controllers
             return Ok();
         }
 
-        /// <summary>
-        /// 确认入库：客户在网站寄的包裹到了仓库。老系统没有这一步，包裹会卡在“在客户处”（2026-12-30 决定补上）。
-        /// </summary>
-        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
-        [HttpPost("{id:int}/CheckIn")]
-        public IActionResult CheckIn(int id) => MoveToWarehouse(id, PackageStatus.AtClientsLocation);
-
-        /// <summary>
-        /// 退回仓库：留了通知单的包裹回到仓库，之后可以重新分配。同上，老系统没有。
-        /// </summary>
-        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
-        [HttpPost("{id:int}/ReturnToWarehouse")]
-        public IActionResult ReturnToWarehouse(int id) => MoveToWarehouse(id, PackageStatus.NoticeLeft);
-
-        /// <summary>
-        /// 只有正处在 from 状态的包裹才能进仓库，否则 400，什么都不改。
-        /// 历史沿用“已登记入库”：加新的事件类型会改变批 1 的契约。
-        /// </summary>
-        private IActionResult MoveToWarehouse(int id, PackageStatus from)
-        {
-            var package = _context.Packages.Find(id);
-            if (package == null)
-            {
-                return NotFound();
-            }
-            if (package.Status != from)
-            {
-                return ApiResults.Empty(400);
-            }
-            package.Status = PackageStatus.InWarehouse;
-            _context.PackageEvents.Add(new PackageEvent
-            {
-                Package = package,
-                EventType = PackageEventType.RegisteredInWarehouse,
-            });
-            _context.SaveChanges();
-            return Ok();
-        }
-
         private IQueryable<Package> PackagesOfEmployee(int employeeId)
         {
             return _context.Employees
