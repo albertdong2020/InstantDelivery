@@ -39,8 +39,8 @@ export function VehicleAssignPage() {
               <th scope="col">{pl.firstName}</th>
               <th scope="col">{pl.lastName}</th>
               <th scope="col">{pl.vehRegistration}</th>
-              <th scope="col">{pl.vehBrand}</th>
-              <th scope="col">{pl.vehModel}</th>
+              <th scope="col" className="d-none d-md-table-cell">{pl.vehBrand}</th>
+              <th scope="col" className="d-none d-md-table-cell">{pl.vehModel}</th>
               <th scope="col" />
             </tr>
           </thead>
@@ -50,8 +50,8 @@ export function VehicleAssignPage() {
                 <td data-testid="cell-firstName">{employee.firstName}</td>
                 <td data-testid="cell-lastName">{employee.lastName}</td>
                 <td data-testid="cell-registrationNumber">{employee.vehicle?.registrationNumber ?? ''}</td>
-                <td data-testid="cell-brand">{employee.vehicle?.brand ?? ''}</td>
-                <td data-testid="cell-model">{employee.vehicle?.model ?? ''}</td>
+                <td data-testid="cell-brand" className="d-none d-md-table-cell">{employee.vehicle?.brand ?? ''}</td>
+                <td data-testid="cell-model" className="d-none d-md-table-cell">{employee.vehicle?.model ?? ''}</td>
                 <td className="text-end">
                   <button type="button" className="btn btn-sm btn-outline-primary" data-testid="edit" onClick={() => setEditing(employee)}>
                     {pl.edit}
