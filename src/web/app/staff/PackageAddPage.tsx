@@ -110,7 +110,8 @@ export function PackageAddPage() {
             <TextField label={pl.lengthLabel} inputMode="decimal" {...field('length')} />
             <div className="mb-3">
               <span className="form-label d-block">{pl.pkCost}</span>
-              <span data-testid="cost">{cost === null ? '' : money(cost)}</span>
+              {/* 浏览器翻译会把 18.00 当成时间，变成 6:00 PM */}
+              <span data-testid="cost" translate="no">{cost === null ? '' : money(cost)}</span>
             </div>
             {costFailed && <MessageError text={pl.costFailed} />}
           </div>

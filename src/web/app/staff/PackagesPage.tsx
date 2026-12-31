@@ -49,7 +49,7 @@ export function PackagesPage() {
                 <td data-testid="cell-weight">{parcel.weight}</td>
                 <td data-testid="cell-height">{parcel.height}</td>
                 <td data-testid="cell-length">{parcel.length}</td>
-                <td data-testid="cell-cost">{money(parcel.cost)}</td>
+                <td data-testid="cell-cost" translate="no">{money(parcel.cost)}</td>
                 <td data-testid="cell-status">{pl.pkStatusNames[parcel.status]}</td>
                 <td className="text-end text-nowrap">
                   <button type="button" className="btn btn-sm btn-outline-primary me-1" data-testid="edit" onClick={() => setEditing(parcel)}>
