@@ -6,9 +6,13 @@ import { pl } from '../text/pl';
 import { EmployeeAddPage } from './EmployeeAddPage';
 import { EmployeePackagesPage } from './EmployeePackagesPage';
 import { EmployeesPage } from './EmployeesPage';
+import { EmployeesVehiclesPage } from './EmployeesVehiclesPage';
 import { PasswordPage } from './PasswordPage';
 import { SoonPage } from './SoonPage';
 import { UsersPage } from './UsersPage';
+import { VehicleAddPage } from './VehicleAddPage';
+import { VehicleAssignPage } from './VehicleAssignPage';
+import { VehiclesPage } from './VehiclesPage';
 
 export interface StaffPage {
   name: string;
@@ -31,10 +35,10 @@ export const staffPages: StaffPage[] = [
   { name: 'employees', path: 'employees', group: pl.groupHr, label: pl.menuGeneral, roles: clerk, Page: EmployeesPage },
   { name: 'employees-new', path: 'employees/new', group: pl.groupHr, label: pl.menuEmployeesNew, roles: clerk, Page: EmployeeAddPage },
   { name: 'employees-packages', path: 'employees/packages', group: pl.groupHr, label: pl.menuEmployeesPackages, roles: clerk, Page: EmployeePackagesPage },
-  { name: 'employees-vehicles', path: 'employees/vehicles', group: pl.groupHr, label: pl.menuEmployeesVehicles, roles: clerk, Page: SoonPage },
-  { name: 'vehicles', path: 'vehicles', group: pl.groupVehicles, label: pl.menuGeneral, roles: clerk, Page: SoonPage },
-  { name: 'vehicles-new', path: 'vehicles/new', group: pl.groupVehicles, label: pl.menuVehiclesNew, roles: clerk, Page: SoonPage },
-  { name: 'vehicles-assign', path: 'vehicles/assign', group: pl.groupVehicles, label: pl.menuVehiclesAssign, roles: clerk, Page: SoonPage },
+  { name: 'employees-vehicles', path: 'employees/vehicles', group: pl.groupHr, label: pl.menuEmployeesVehicles, roles: clerk, Page: EmployeesVehiclesPage },
+  { name: 'vehicles', path: 'vehicles', group: pl.groupVehicles, label: pl.menuGeneral, roles: clerk, Page: VehiclesPage },
+  { name: 'vehicles-new', path: 'vehicles/new', group: pl.groupVehicles, label: pl.menuVehiclesNew, roles: clerk, Page: VehicleAddPage },
+  { name: 'vehicles-assign', path: 'vehicles/assign', group: pl.groupVehicles, label: pl.menuVehiclesAssign, roles: clerk, Page: VehicleAssignPage },
   { name: 'packages', path: 'packages', group: pl.groupPackages, label: pl.menuGeneral, roles: clerk, Page: SoonPage },
   { name: 'packages-new', path: 'packages/new', group: pl.groupPackages, label: pl.menuPackagesNew, roles: clerk, Page: SoonPage },
   { name: 'statistics-finance', path: 'statistics/finance', group: pl.groupStatistics, label: pl.menuStatisticsFinance, roles: clerk, Page: SoonPage },
