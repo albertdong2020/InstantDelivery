@@ -11,6 +11,8 @@ export interface PageOptions {
   filters?: Record<string, string>;
   /** 排序：property 是 API 的 SortProperty（首字母大写），不排序就不传 */
   sort?: { property: string; direction: SortDirection };
+  /** 改了数据以后要重新读当前页：改这个数字（不改查询，页码不变） */
+  version?: number;
 }
 
 export interface PageAnswer<T> {
@@ -36,6 +38,7 @@ const FILTER_DELAY_MS = 300;
 
 /** path 不带前导斜杠，例如 `Customers/Packages/Page`。页码从 1 开始。 */
 export function usePage<T>(path: string, options: PageOptions): Page<T> {
+  const version = options.version ?? 0;
   const filtersNow = JSON.stringify(options.filters ?? {});
   const [filtersApplied, setFiltersApplied] = useState(filtersNow);
   useEffect(() => {
@@ -89,7 +92,7 @@ export function usePage<T>(path: string, options: PageOptions): Page<T> {
     return () => {
       current = false;
     };
-  }, [path, query, pageIndex]);
+  }, [path, query, pageIndex, version]);
 
   return {
     rows: answer?.pageCollection ?? [],
