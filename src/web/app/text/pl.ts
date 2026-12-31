@@ -152,7 +152,13 @@ export const pl = {
   staffLoginFailed: 'Niepoprawna nazwa użytkownika lub hasło',
   staffHomeTitle: 'Panel pracowników',
   staffHomeText: 'Wybierz pozycję z menu po lewej stronie.',
-  staffSoon: 'Ta strona jest w przygotowaniu.',
+  mapLater: 'Mapa nie jest jeszcze dostępna. Zostanie dodana w późniejszym etapie.',
+
+  // 快递员门户（老界面的 ShowCourierProfileView、ShowCourierPackagesView）
+  courierDelivered: 'Dostarczona',
+  courierNoticeLeft: 'Zostawione awizo',
+  courierActionFailed: 'Nie udało się zapisać zmiany. Odśwież listę i spróbuj ponownie.',
+  pkWidthMm: 'Szerokość [mm]',
 
   // 员工门户：菜单分组和菜单项（老界面的 Header 和 Content）
   groupAdmin: 'Panel administratora',
