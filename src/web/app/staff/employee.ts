@@ -36,6 +36,7 @@ export const optional = (rule: Rule): Rule => ({
 export const nameRules = (message: string): Rule[] => [required(pl.required), matches(NAME, message)];
 export const middleNameRule = optional(matches(MIDDLE_NAME, pl.badFirstName));
 export const emailRules: Rule[] = [required(pl.required), matches(EMAIL, pl.badEmail)];
+export const optionalEmailRule = optional(matches(EMAIL, pl.badEmail));
 export const phoneRule = optional(matches(PHONE, pl.badPhone));
 export const salaryRule = optional(matches(NUMBER, pl.notANumber));
 
@@ -56,21 +57,22 @@ export type EditValues = {
   lastName: string;
   gender: string;
   dateOfBirth: string;
+  email: string;
   phoneNumber: string;
   salary: string;
   comments: string;
 };
 
 /**
- * PUT 会替换整个员工，所以弹窗里没有的字段（邮箱、PESEL、入职日期、角色）原样送回。
- * 日期没改过就送回原来的字符串。
+ * PUT 会替换整个员工，所以弹窗里没有的字段（PESEL、入职日期、角色）原样送回。
+ * 邮箱在弹窗里可以改，留空传 null。日期没改过就送回原来的字符串。
  */
 export function employeeBody(original: Employee, values: EditValues) {
   const sameDate = datePart(values.dateOfBirth) === datePart(original.dateOfBirth);
   return {
     id: original.id,
     role: original.role,
-    email: original.email,
+    email: orNull(values.email),
     pesel: original.pesel,
     hireDate: original.hireDate,
     firstName: values.firstName,

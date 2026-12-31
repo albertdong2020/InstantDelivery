@@ -42,6 +42,9 @@ const addRules: Record<keyof AddValues, Rule[]> = {
   comments: [],
 };
 
+/** 添加员工时可选的角色：客户不在这里（审查意见，2026-12-31）。 */
+const staffRoles = Object.entries(pl.roleNames).filter(([code]) => code !== 'Customer');
+
 const emptyValues: AddValues = {
   firstName: '',
   lastName: '',
@@ -107,7 +110,7 @@ export function EmployeeAddPage() {
                 onChange={(event) => form.set('role', event.target.value)}
               >
                 <option value="" />
-                {Object.entries(pl.roleNames).map(([code, text]) => (
+                {staffRoles.map(([code, text]) => (
                   <option key={code} value={code}>{text}</option>
                 ))}
               </select>
