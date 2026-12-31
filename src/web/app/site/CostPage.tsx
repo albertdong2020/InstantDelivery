@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { api } from '../shared/api';
-import { MessageError } from '../shared/Message';
+import { between, matches, required, type Rule } from '../shared/form';
+import { NoticeBar } from '../shared/NoticeBar';
 import { TextField } from '../shared/TextField';
-import { between, matches, required, validate, type Errors, type Rule } from '../shared/form';
+import { fieldProps, useForm, type Notice } from '../shared/useForm';
 import { pl } from '../text/pl';
 
 type Values = { weight: string; length: string; width: string; height: string };
@@ -23,66 +24,48 @@ const fields: { name: keyof Values; label: string }[] = [
   { name: 'height', label: pl.heightLabel },
 ];
 
-export function CostPage() {
-  const [values, setValues] = useState<Values>({ weight: '', length: '', width: '', height: '' });
-  const [errors, setErrors] = useState<Errors>({});
-  const [cost, setCost] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
+const costFailed: Notice = { kind: 'error', text: pl.costFailed };
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+export function CostPage() {
+  const [cost, setCost] = useState<number | null>(null);
+
+  const form = useForm<Values>({ weight: '', length: '', width: '', height: '' }, () => rules, async (values) => {
     setCost(null);
-    setFailed(false);
-    const found = validate(values, rules);
-    setErrors(found);
-    if (Object.keys(found).length > 0) {
-      return;
-    }
     const query = new URLSearchParams({
       Weight: values.weight,
       Length: values.length,
       Width: values.width,
       Height: values.height,
     });
-    setBusy(true);
     try {
       const result = await api<number>('GET', `Packages/Cost?${query.toString()}`);
       if (result === null) {
-        setFailed(true);
-      } else {
-        setCost(result);
+        return costFailed;
       }
+      setCost(result);
+      return null;
     } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
+      return costFailed;
     }
-  }
+  });
 
   return (
     <section className="container py-4">
       <h2>{pl.costPageTitle}</h2>
       <div className="row justify-content-center">
         <div className="col-lg-6">
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={form.submit} noValidate>
             {fields.map(({ name, label }) => (
-              <TextField
-                key={name}
-                name={name}
-                label={label}
-                inputMode="decimal"
-                value={values[name]}
-                onChange={(value) => setValues((previous) => ({ ...previous, [name]: value }))}
-                error={errors[name]}
-              />
+              <TextField key={name} {...fieldProps(form, name)} label={label} inputMode="decimal" />
             ))}
-            <button type="submit" className="btn btn-primary" data-testid="submit" disabled={busy}>
+            <button type="submit" className="btn btn-primary" data-testid="submit" disabled={form.busy}>
               {pl.calculate}
             </button>
           </form>
 
-          {failed && <div className="mt-3"><MessageError text={pl.costFailed} /></div>}
+          <div className="mt-3">
+            <NoticeBar notice={form.notice} />
+          </div>
           {cost !== null && (
             <p className="mt-3">
               {pl.costPrefix}
