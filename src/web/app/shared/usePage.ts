@@ -54,6 +54,10 @@ export function usePage<T>(path: string, options: PageOptions): Page<T> {
 
   // 记下是哪个查询的第几页；查询一变，页码自动回到 1
   const [nav, setNav] = useState({ query, index: 1 });
+  // 查询变了就记成第 1 页（不能等回到原来的查询时还停在旧页码上）
+  if (nav.query !== query) {
+    setNav({ query, index: 1 });
+  }
   const pageIndex = nav.query === query ? nav.index : 1;
 
   const [answer, setAnswer] = useState<PageAnswer<T> | null>(null);
