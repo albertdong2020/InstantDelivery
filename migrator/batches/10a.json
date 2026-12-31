@@ -1,0 +1,32 @@
+{
+  "title": "批 10a：客户门户——登录、注册、我的资料",
+  "allow": "src/",
+  "scope": "src/web/app/",
+  "suffixes": [
+    ".tsx",
+    ".ts",
+    ".css"
+  ],
+  "packages": {},
+  "screens": [
+    "docs/screens/guest/",
+    "docs/screens/customer/"
+  ],
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 120,
+    "requests": 240,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "lost-writes",
+      "what": "页面说成功，其实什么都没存",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "lost-writes"
+    }
+  ]
+}

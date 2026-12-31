@@ -1,0 +1,38 @@
+{
+  "title": "批 9：前端骨架和客户网站的公开页",
+  "allow": "src/",
+  "scope": "src/web/app/",
+  "suffixes": [
+    ".tsx",
+    ".ts",
+    ".css"
+  ],
+  "packages": {},
+  "screens": [
+    "docs/screens/guest/"
+  ],
+  "max_files": 40,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 120,
+    "requests": 240,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "cost-one",
+      "what": "运费永远是 1",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "cost-one"
+    },
+    {
+      "name": "history-reversed",
+      "what": "包裹历史的顺序倒过来",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "history-reversed"
+    }
+  ]
+}

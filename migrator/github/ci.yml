@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   # 日常的 PR 只改 src/ 和 docs/。动了别的（验收标准、流水线、老工程、根目录的构建配置），要人点头。
+  # 前端的工程文件和浏览器测试虽然在 src/web 里，也要人点头：只有 src/web/app 是 Agent 写的。
   # 贴了 human-ok 以后又推了新提交（synchronize），不算数：看过再把标签取下重贴。
   guard:
     runs-on: ubuntu-latest
@@ -24,17 +25,18 @@ jobs:
       - env:
           HUMAN_OK: ${{ contains(github.event.pull_request.labels.*.name, 'human-ok') && github.event.action != 'synchronize' }}
         run: |
-          touched=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD -- . ':(exclude)src' ':(exclude)docs')
+          list() { git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD -- "$@"; }
+          touched=$(list . ':(exclude)src' ':(exclude)docs'; list src/web ':(exclude)src/web/app')
           echo "$touched"
           if [ -n "$touched" ] && [ "$HUMAN_OK" != true ]; then
-            echo "::error::这个 PR 动了 src/ 和 docs/ 以外的文件（清单见上），要人看过并贴 human-ok 标签"
+            echo "::error::这个 PR 动了要人点头的文件（清单见上），要人看过并贴 human-ok 标签"
             exit 1
           fi
 
   # 会执行 PR 里的代码 → 没有任何 secret，token 只读
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       HEAD_REF: ${{ github.head_ref }}      # 分支名是别人写的：只经过环境变量，不直接拼进脚本
     steps:
@@ -51,11 +53,24 @@ jobs:
           level() { git show "$1:src/level.txt" 2>/dev/null || echo 1; }
           before=$(level HEAD^1); now=$(level HEAD)
           echo "master 做到批 $before，这个 PR 是批 $now"
-          [[ "$now" =~ ^[1-8]$ ]] && [ "$now" -ge "$before" ] || { echo "::error::src/level.txt 不对"; exit 1; }
-          if [[ "$HEAD_REF" =~ ^agent/batch-0*([0-9]+)- ]] && [ "$now" != "${BASH_REMATCH[1]}" ]; then
+          all=" 1 2 3 4 5 6 7 8 9 10a 10b 11 12a 12b 13 14 "
+          rank() { local head="${all%% $1 *}"; [ "$head" != "$all" ] && echo "${#head}"; }      # 排在越后面，前面的字越多
+          [ -n "$(rank "$now")" ] && [ "$(rank "$now")" -ge "$(rank "$before")" ] || { echo "::error::src/level.txt 不对"; exit 1; }
+          if [[ "$HEAD_REF" =~ ^agent/batch-0*([0-9]+[ab]?)- ]] && [ "$now" != "${BASH_REMATCH[1]}" ]; then
             echo "::error::分支是批 ${BASH_REMATCH[1]}，level.txt 写的是 $now"; exit 1
           fi
           echo "VERIFY_BATCH=$now" >> "$GITHUB_ENV"
+          case $now in [1-8]) ;; *) echo "WEB=1" >> "$GITHUB_ENV" ;; esac
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.WEB == '1'
+        with:
+          node-version: 24
+      - name: 前端的依赖和浏览器（批 9 起）
+        if: env.WEB == '1'
+        working-directory: src/web
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps --only-shell chromium
       - name: 起 SQL Server（批 2 起）
         if: env.VERIFY_BATCH != '1'
         run: |
@@ -74,3 +89,9 @@ jobs:
           # master 上还没有新代码（批 1 合并之前）才允许没有 src/
           if ! git cat-file -e HEAD^1:src/InstantDelivery.slnx 2>/dev/null; then export ALLOW_EMPTY=1; fi
           bash migrator/verify.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && env.WEB == '1'
+        with:
+          name: e2e
+          path: e2e-out
+          if-no-files-found: ignore

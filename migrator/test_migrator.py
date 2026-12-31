@@ -255,7 +255,7 @@ def test_a_broken_build_is_not_a_catch(monkeypatch, tmp_path, output, code, want
 def test_reverify_keeps_the_changes_and_moves_the_base(monkeypatch, tmp_path):
     monkeypatch.setattr(m, "RUNS", tmp_path)
     monkeypatch.setattr(m, "need_image", lambda: None)
-    monkeypatch.setattr(m, "git", lambda *a, **k: "same" if a[-1].endswith(":src") else "new")
+    monkeypatch.setattr(m, "git", lambda *a, **k: "" if a[0] == "diff" else "new")
     monkeypatch.setattr(m, "verify", lambda base, ch, *a: {"ok": base == "new", "exit": 0, "seconds": 1, "output": ""})
     raw = b'{"src/a.cs": "x"}'
     (tmp_path / "r").mkdir()
@@ -278,5 +278,79 @@ def test_role_mutant_leaves_valid_code(attr):
 def test_cookie_rules_are_counted():
     """verify.sh 里写死了用例数：加了用例忘了改，就会一直红。"""
     text = (m.REPO / "baseline/Baseline.Tests/Tests/CookieTests.cs").read_text(encoding="utf-8")
+    n = text.count("[Fact(") + text.count("[InlineData(")
+    assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
+
+
+WEB = m.BATCHES[m.WEB_FROM:]
+
+
+@pytest.mark.parametrize("n", WEB)
+def test_web_batch_files_are_complete(n):
+    b = m.load_batch(n)
+    assert b["scope"] == "src/web/app/" and b["title"].startswith(f"批 {n}：")
+    assert set(b["limits"]) <= set(m.DEFAULTS)
+    assert "每一批前端都适用" in b["task"] and "API、工程文件、浏览器测试都不收" in b["task"]
+    e2e = m.REPO / "src/web/e2e"
+    assert list(e2e.glob(f"{m.pad(n)}-*.spec.mjs"))
+    faults = (e2e / "kit.mjs").read_text(encoding="utf-8")
+    for x in b["mutants"]:
+        assert x["files"] == "src/web/e2e/fault.txt" and f"'{x['put']}':" in faults
+    for d in b["screens"]:
+        assert (m.REPO / d).is_dir()
+
+
+def test_every_browser_test_file_belongs_to_a_batch():
+    found = {f.name.split("-")[0] for f in (m.REPO / "src/web/e2e").glob("*.spec.mjs")}
+    assert found == {m.pad(n) for n in WEB}
+
+
+@pytest.mark.parametrize("path", ["src/InstantDelivery.Api/Program.cs", "src/web/package.json", "src/web/vite.config.mjs",
+                                  "src/web/e2e/09-public.spec.mjs", "src/web/app/../e2e/kit.mjs", "src/web/app/x.js", "src/web/app/x.html"])
+def test_a_web_batch_stays_in_its_directory(path):
+    with pytest.raises(m.Refused) as e:
+        m.check_changes({path: "x"}, m.load_batch("9"))
+    assert e.value.status == "rejected"
+    m.check_changes({"src/web/app/site/main.tsx": "x"}, m.load_batch("9"))
+
+
+def test_build_output_of_the_web_app_is_not_a_change(tmp_path):
+    for f in ("src/web/app/site/main.tsx", "src/web/dist/index.html", "src/web/test-results/report.json", "e2e-out/shots/a.png"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x")
+    changes, bad = m.collect({}, m.snapshot(tmp_path), "src/")
+    assert (list(changes), bad) == (["src/web/app/site/main.tsx"], [])
+
+
+def test_order_of_batches(monkeypatch):
+    monkeypatch.setattr(m, "need_image", lambda: None)
+    monkeypatch.setattr(m, "git", lambda *a, **k: "10a" if a[0] == "show" else "a" * 40)
+    for batch in ("10a", "11"):
+        with pytest.raises(SystemExit) as e:
+            m.main(["run", "--batch", batch])
+        assert "master 做到批 10a" in str(e.value)
+    with pytest.raises(SystemExit) as e:
+        m.main(["run", "--batch", "10"])
+    assert "10b" in str(e.value)
+    assert m.pad(8) == "08" and m.pad("12b") == "12b" and not m.is_web(8) and m.is_web("9")
+
+
+def test_only_the_wanted_screens_are_exported(tmp_path):
+    m.export("HEAD", tmp_path / "x", ("docs/screens/courier/",))
+    shown = {p.parent.name for p in (tmp_path / "x/docs/screens").rglob("*.png")}
+    assert shown == {"courier"}
+    assert not list((tmp_path / "x").rglob("Icons.xaml"))
+
+
+def test_fault_file_can_be_damaged(tmp_path):
+    f = tmp_path / "src/web/e2e/fault.txt"
+    f.parent.mkdir(parents=True)
+    f.write_bytes((m.REPO / "src/web/e2e/fault.txt").read_bytes())
+    m.damage_with(m.load_batch("9")["mutants"][0])(tmp_path)
+    assert f.read_text().strip() == m.load_batch("9")["mutants"][0]["put"]
+
+
+def test_warehouse_tests_are_counted():
+    text = (m.REPO / "baseline/Baseline.Tests/Tests/WarehouseTests.cs").read_text(encoding="utf-8")
     n = text.count("[Fact(") + text.count("[InlineData(")
     assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
