@@ -1,0 +1,54 @@
+.send-steps {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0;
+  position: relative;
+}
+
+.send-steps::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: #dee2e6;
+}
+
+.send-steps li {
+  position: relative;
+  flex: 1;
+  text-align: center;
+  color: #6c757d;
+}
+
+.send-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #dee2e6;
+  background: #fff;
+  margin-bottom: 0.4rem;
+}
+
+.send-steps li.done,
+.send-steps li.current {
+  color: #212529;
+}
+
+.send-steps li.done .send-dot {
+  background: #198754;
+  border-color: #198754;
+  color: #fff;
+}
+
+.send-steps li.current .send-dot {
+  background: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+}

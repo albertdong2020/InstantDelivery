@@ -15,7 +15,12 @@ import { PortalRoot } from './PortalRoot';
 import { ProfilePage } from './ProfilePage';
 import { RequireLogin } from './RequireLogin';
 import { SignupPage } from './SignupPage';
+import { StatisticsPage } from './StatisticsPage';
 import { TrackPage } from './TrackPage';
+import { AddressStep } from './send/AddressStep';
+import { DimensionsStep } from './send/DimensionsStep';
+import { SendLayout } from './send/SendLayout';
+import { SummaryStep } from './send/SummaryStep';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -40,6 +45,14 @@ createRoot(root).render(
           <Route element={<RequireLogin />}>
             <Route element={<PortalLayout />}>
               <Route path="packages" element={<PackagesPage />} />
+              <Route path="send" element={<SendLayout />}>
+                <Route index element={<Navigate to="/portal/send/address" replace />} />
+                <Route path="address" element={<AddressStep />} />
+                <Route path="dimensions" element={<DimensionsStep />} />
+                <Route path="summary" element={<SummaryStep />} />
+                <Route path="*" element={<Navigate to="/portal/send/address" replace />} />
+              </Route>
+              <Route path="statistics" element={<StatisticsPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>
