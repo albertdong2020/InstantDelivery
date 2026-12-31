@@ -16,19 +16,23 @@ export function CourierTasksPage() {
   const [pageSize, setPageSize] = useState(30);
   const [filters, setFilters] = useState<PackageFilters>(noPackageFilters);
   const [version, setVersion] = useState(0);
-  const [busyId, setBusyId] = useState<number | null>(null);
+  // 每张卡片自己的提交中状态：一张没结束，另一张的点击不能把它的按钮重新打开
+  const [busyIds, setBusyIds] = useState<number[]>([]);
   const [actionFailed, setActionFailed] = useState(false);
   const page = usePage<Package>('Packages/LoggedEmployee/Page', { pageSize, filters: packageFilterParams(filters), version });
 
   const changeFilter = (name: keyof PackageFilters, value: string) => setFilters((previous) => ({ ...previous, [name]: value }));
 
   const submit = (id: number, path: string) => {
-    setBusyId(id);
+    if (busyIds.includes(id)) {
+      return;
+    }
+    setBusyIds((previous) => [...previous, id]);
     setActionFailed(false);
     api('POST', path, id)
       .then(() => setVersion((previous) => previous + 1))
       .catch(() => setActionFailed(true))
-      .finally(() => setBusyId(null));
+      .finally(() => setBusyIds((previous) => previous.filter((busyId) => busyId !== id)));
   };
 
   return (
@@ -42,7 +46,7 @@ export function CourierTasksPage() {
           <div className="col" key={pkg.id}>
             <CourierPackageCard
               pkg={pkg}
-              busy={busyId === pkg.id}
+              busy={busyIds.includes(pkg.id)}
               onDelivered={() => submit(pkg.id, 'Packages/MarkAsDelivered')}
               onNoticeLeft={() => submit(pkg.id, 'Packages/DetachPackageFromEmployee')}
             />
