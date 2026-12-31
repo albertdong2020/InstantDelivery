@@ -7,6 +7,10 @@ import { EmployeeAddPage } from './EmployeeAddPage';
 import { EmployeePackagesPage } from './EmployeePackagesPage';
 import { EmployeesPage } from './EmployeesPage';
 import { EmployeesVehiclesPage } from './EmployeesVehiclesPage';
+import { FinancePage } from './FinancePage';
+import { GeneralPage } from './GeneralPage';
+import { PackageAddPage } from './PackageAddPage';
+import { PackagesPage } from './PackagesPage';
 import { PasswordPage } from './PasswordPage';
 import { SoonPage } from './SoonPage';
 import { UsersPage } from './UsersPage';
@@ -39,10 +43,10 @@ export const staffPages: StaffPage[] = [
   { name: 'vehicles', path: 'vehicles', group: pl.groupVehicles, label: pl.menuGeneral, roles: clerk, Page: VehiclesPage },
   { name: 'vehicles-new', path: 'vehicles/new', group: pl.groupVehicles, label: pl.menuVehiclesNew, roles: clerk, Page: VehicleAddPage },
   { name: 'vehicles-assign', path: 'vehicles/assign', group: pl.groupVehicles, label: pl.menuVehiclesAssign, roles: clerk, Page: VehicleAssignPage },
-  { name: 'packages', path: 'packages', group: pl.groupPackages, label: pl.menuGeneral, roles: clerk, Page: SoonPage },
-  { name: 'packages-new', path: 'packages/new', group: pl.groupPackages, label: pl.menuPackagesNew, roles: clerk, Page: SoonPage },
-  { name: 'statistics-finance', path: 'statistics/finance', group: pl.groupStatistics, label: pl.menuStatisticsFinance, roles: clerk, Page: SoonPage },
-  { name: 'statistics-general', path: 'statistics/general', group: pl.groupStatistics, label: pl.menuStatisticsGeneral, roles: clerk, Page: SoonPage },
+  { name: 'packages', path: 'packages', group: pl.groupPackages, label: pl.menuGeneral, roles: clerk, Page: PackagesPage },
+  { name: 'packages-new', path: 'packages/new', group: pl.groupPackages, label: pl.menuPackagesNew, roles: clerk, Page: PackageAddPage },
+  { name: 'statistics-finance', path: 'statistics/finance', group: pl.groupStatistics, label: pl.menuStatisticsFinance, roles: clerk, Page: FinancePage },
+  { name: 'statistics-general', path: 'statistics/general', group: pl.groupStatistics, label: pl.menuStatisticsGeneral, roles: clerk, Page: GeneralPage },
 
   { name: 'profile', path: 'profile', group: pl.groupCourier, label: pl.menuProfile, roles: courier, Page: SoonPage },
   { name: 'tasks', path: 'tasks', group: pl.groupCourier, label: pl.menuTasks, roles: courier, Page: SoonPage },
