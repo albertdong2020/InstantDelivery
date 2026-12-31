@@ -23,6 +23,7 @@ public class UsersTests : ApiTest
     {
         await FrozenDatabase.Fresh();
 
+        await Api.Token(As.Employee); // log in before the change: below this must be the OLD token, whatever the test order
         using var changed = await Api.Post("Users/ChangeRole/employee", 1, As.Admin); // 1 = Courier
         await Golden.Check("Users/ChangeRole", changed);
 
