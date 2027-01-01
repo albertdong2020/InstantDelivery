@@ -12,7 +12,9 @@ import { GeneralPage } from './GeneralPage';
 import { PackageAddPage } from './PackageAddPage';
 import { PackagesPage } from './PackagesPage';
 import { PasswordPage } from './PasswordPage';
-import { SoonPage } from './SoonPage';
+import { CourierProfilePage } from './CourierProfilePage';
+import { CourierTasksPage } from './CourierTasksPage';
+import { MapPlaceholderPage } from './MapPlaceholderPage';
 import { UsersPage } from './UsersPage';
 import { VehicleAddPage } from './VehicleAddPage';
 import { VehicleAssignPage } from './VehicleAssignPage';
@@ -48,7 +50,7 @@ export const staffPages: StaffPage[] = [
   { name: 'statistics-finance', path: 'statistics/finance', group: pl.groupStatistics, label: pl.menuStatisticsFinance, roles: clerk, Page: FinancePage },
   { name: 'statistics-general', path: 'statistics/general', group: pl.groupStatistics, label: pl.menuStatisticsGeneral, roles: clerk, Page: GeneralPage },
 
-  { name: 'profile', path: 'profile', group: pl.groupCourier, label: pl.menuProfile, roles: courier, Page: SoonPage },
-  { name: 'tasks', path: 'tasks', group: pl.groupCourier, label: pl.menuTasks, roles: courier, Page: SoonPage },
-  { name: 'map', path: 'map', group: pl.groupCourier, label: pl.menuMap, roles: courier, Page: SoonPage },
+  { name: 'profile', path: 'profile', group: pl.groupCourier, label: pl.menuProfile, roles: courier, Page: CourierProfilePage },
+  { name: 'tasks', path: 'tasks', group: pl.groupCourier, label: pl.menuTasks, roles: courier, Page: CourierTasksPage },
+  { name: 'map', path: 'map', group: pl.groupCourier, label: pl.menuMap, roles: courier, Page: MapPlaceholderPage },
 ];
