@@ -41,7 +41,8 @@ namespace InstantDelivery.Api.Controllers
 
             var user = await _userManager.FindByNameAsync(username);
             // 只校验密码，不走 CheckPasswordAsync，保证登录时不会把哈希写回去。
-            if (user == null || string.IsNullOrEmpty(user.PasswordHash) ||
+            if (user == null || DeactivatedAccount.IsDeactivated(user.LockoutEndDateUtc)
+                || string.IsNullOrEmpty(user.PasswordHash) ||
                 _userManager.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash, password)
                 == PasswordVerificationResult.Failed)
             {

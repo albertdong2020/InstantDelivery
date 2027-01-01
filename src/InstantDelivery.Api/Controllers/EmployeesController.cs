@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
+using InstantDelivery.Api.Accounts;
 using InstantDelivery.Api.Email;
 using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Mapping;
@@ -42,6 +43,7 @@ namespace InstantDelivery.Api.Controllers
             _mailer = mailer;
         }
 
+        [Authorize(Roles = nameof(Role.Courier))]
         [HttpGet("LoggedCourierData")]
         public IActionResult GetLoggedCourierData()
         {
@@ -52,6 +54,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
@@ -67,6 +70,7 @@ namespace InstantDelivery.Api.Controllers
         /// 照老的写法：先按员工分页（没有账号的员工也算在页里），再按账号角色展开，
         /// 所以没有账号（或没有角色）的员工要在分页之后才被去掉，一页可能不满。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Page")]
         public IActionResult GetPage([FromQuery] PageQuery query, string firstName = "",
             string lastName = "", string email = "")
@@ -116,6 +120,7 @@ namespace InstantDelivery.Api.Controllers
             });
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Packages/Page")]
         public IActionResult PackagesPage([FromQuery] PageQuery query, string firstName = "",
             string lastName = "", string email = "")
@@ -125,6 +130,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok(PagingHelper.GetPagedResult(dtos, query));
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Vehicles/Page")]
         public IActionResult VehiclesPage([FromQuery] PageQuery query, string firstName = "",
             string lastName = "", string email = "")
@@ -139,6 +145,7 @@ namespace InstantDelivery.Api.Controllers
         /// 登录名、密码的规则照老的：名+姓小写、去掉国家字符，重名加数字；密码 15 位随机。
         /// 邮件在保存之后发（和老代码一样：发送失败时员工已经保存，返回 500）。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] EmployeeAddDto newEmployee)
         {
@@ -179,6 +186,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>
         /// 改员工。不校验（照录的 bug），也不改角色。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPut]
         public IActionResult Put([FromBody] EmployeeDto employee)
         {
@@ -193,13 +201,17 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 删员工。手上“配送中”的包裹改回“在仓库”（要先 Include 包裹，没有 lazy loading）。账号保留。
+        /// 删员工。手上“配送中”的包裹改回“在仓库”（要先 Include 包裹，没有 lazy loading）。
+        /// 账号不删，而是停用（LockoutEndDateUtc 设为 9999-12-31，和删除在同一次 SaveChanges 里）；
+        /// 没有账号的员工照样能删。角色和包裹历史保留。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
             var employee = _context.Employees
                 .Include(e => e.Packages)
+                .Include(e => e.User)
                 .SingleOrDefault(e => e.Id == id);
             if (employee == null)
             {
@@ -208,6 +220,10 @@ namespace InstantDelivery.Api.Controllers
             foreach (var package in employee.Packages.Where(p => p.Status == PackageStatus.InDelivery))
             {
                 package.Status = PackageStatus.InWarehouse;
+            }
+            if (employee.User != null)
+            {
+                DeactivatedAccount.Deactivate(employee.User);
             }
             _context.Employees.Remove(employee);
             _context.SaveChanges();
@@ -218,6 +234,7 @@ namespace InstantDelivery.Api.Controllers
         /// 换车（要先 Include 原来的车）。传了不存在的车时，Find 得到 null，员工的车被收走（照录的 bug）。
         /// 没传车（空）也是收走。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost("ChangeVehicle")]
         public IActionResult ChangeVehicle(int employeeId, int? vehicleId = null)
         {

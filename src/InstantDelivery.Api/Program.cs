@@ -68,6 +68,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.Cookie.SameSite = SameSiteMode.Strict;
         o.ExpireTimeSpan = TimeSpan.FromDays(1);
         o.SlidingExpiration = false;
+        o.Events.OnValidatePrincipal = DeactivatedAccount.ValidatePrincipalAsync;
         // 没登录、没权限都是 401，正文和老的 Web API 一样
         o.Events.OnRedirectToLogin = ctx => ApiResults.WriteUnauthorizedAsync(ctx.HttpContext);
         o.Events.OnRedirectToAccessDenied = ctx => ApiResults.WriteUnauthorizedAsync(ctx.HttpContext);

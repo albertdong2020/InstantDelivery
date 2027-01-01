@@ -1,3 +1,4 @@
+using InstantDelivery.Common.Enums;
 using System.Linq;
 using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Mapping;
@@ -26,6 +27,7 @@ namespace InstantDelivery.Api.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
@@ -39,6 +41,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok(VehicleMapping.Map(vehicle));
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Page")]
         public IActionResult GetPage([FromQuery] PageQuery query, string registrationNumber = "",
             string model = "", string brand = "")
@@ -48,6 +51,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok(PagingHelper.GetPagedResult(dtos, query));
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Models")]
         public IActionResult GetModels()
         {
@@ -57,6 +61,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>
         /// 没有分配给任何员工的车。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Available/Page")]
         public IActionResult GetAllAvailable([FromQuery] PageQuery query)
         {
@@ -67,6 +72,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok(PagingHelper.GetPagedResult(dtos, query));
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost]
         public IActionResult Post([FromBody] AddVehicleDto newVehicle)
         {
@@ -86,6 +92,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost("Models")]
         public IActionResult PostVehicleModel([FromBody] AddVehicleModelDto newVehicleModel)
         {
@@ -111,6 +118,7 @@ namespace InstantDelivery.Api.Controllers
         /// 改车。型号要带出来（Include）：改的是现有的 VehicleModel，同型号的车会一起变。
         /// 老代码（AutoMapper）在型号没带出来时会新建一个型号，这里只在型号为空时才新建。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPut]
         public IActionResult Put([FromBody] VehicleDto vehicle)
         {
@@ -141,6 +149,7 @@ namespace InstantDelivery.Api.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
