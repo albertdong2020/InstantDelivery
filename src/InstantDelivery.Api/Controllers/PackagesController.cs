@@ -191,7 +191,7 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 把包裹交给员工（正文是员工编号）。包裹或员工不存在时老代码是 500（照录），什么都不存。
+        /// 把包裹交给员工（正文是员工编号）。包裹或员工不存在：404、空正文，什么都不存、不发邮件。
         /// 保存后给员工发邮件（收件地址为空就不发）。
         /// </summary>
         [BufferRequestBody]
@@ -206,8 +206,7 @@ namespace InstantDelivery.Api.Controllers
                 .FirstOrDefault(e => e.Id == employeeId);
             if (package == null || employee == null)
             {
-                // 照录老代码：老的直接用 null，抛空引用异常，框架回 500；这里明确抛出，效果相同。
-                throw new InvalidOperationException("包裹或员工不存在（老代码在这里是 500，照录）。");
+                return NotFound();
             }
             package.Status = PackageStatus.InDelivery;
             employee.Packages.Add(package);
@@ -261,10 +260,9 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 员工的包裹里要有 Vehicle，载重加上这件包裹不超过车的 Payload。
-        /// 照录老代码的 bug：手上没有别的包裹的员工不出现。
-        /// 老代码里 SQL 的 SUM 对空集合是 NULL，比较不成立，所以没有别的包裹的员工被排除了。
-        /// EF Core 的 Sum 对空集合是 0，会把他们放进来，所以这里明确要求“至少有一个别的包裹”。
+        /// 员工的包裹里要有 Vehicle，载重加上这件包裹必须小于车的 Payload（等于不算够）。
+        /// 别的包裹不含正在分配的这一个；手上没有别的包裹的员工，已载重按 0 算（批 16 第 8 条已修）。
+        /// EF Core 的 Sum 对空集合是 0，所以不需要额外判断。
         /// </summary>
         [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("AvailableEmployees/Page")]
@@ -273,7 +271,6 @@ namespace InstantDelivery.Api.Controllers
             var package = _context.Packages.Find(packageId);
             var employees = _context.Employees
                 .Where(e => e.Vehicle != null
-                    && e.Packages.Any(p => p.Id != packageId) // 照录：没有别的包裹就不出现
                     && (double)(e.Packages.Where(p => p.Id != packageId).Sum(p => p.Weight) + package.Weight)
                         < e.Vehicle.VehicleModel.Payload)
                 .Select(EmployeeMapping.ToDto);

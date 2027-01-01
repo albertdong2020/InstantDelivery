@@ -231,8 +231,7 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 换车（要先 Include 原来的车）。传了不存在的车时，Find 得到 null，员工的车被收走（照录的 bug）。
-        /// 没传车（空）也是收走。
+        /// 换车（要先 Include 原来的车）。没传车（空）表示收回。传了车编号但车不存在：404、空正文，原来的车不变。
         /// </summary>
         [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost("ChangeVehicle")]
@@ -245,7 +244,19 @@ namespace InstantDelivery.Api.Controllers
             {
                 return NotFound();
             }
-            owner.Vehicle = vehicleId.HasValue ? _context.Vehicles.Find(vehicleId.Value) : null;
+            if (vehicleId.HasValue)
+            {
+                var vehicle = _context.Vehicles.Find(vehicleId.Value);
+                if (vehicle == null)
+                {
+                    return NotFound();
+                }
+                owner.Vehicle = vehicle;
+            }
+            else
+            {
+                owner.Vehicle = null;
+            }
             _context.SaveChanges();
             return Ok();
         }
