@@ -358,11 +358,12 @@ def test_warehouse_tests_are_counted():
 
 # ---------------------------------------------------------------- 批 16：修 API 的 bug
 
-def test_a_fix_batch_may_change_the_api_but_not_the_web_app():
-    b = m.load_batch("16a")
-    assert b["title"].startswith("批 16a：") and set(b["limits"]) <= set(m.DEFAULTS)
+@pytest.mark.parametrize("n", sorted(m.FIXES))
+def test_a_fix_batch_may_change_the_api_but_not_the_web_app(n):
+    b = m.load_batch(n)
+    assert b["title"].startswith(f"批 {n}：") and set(b["limits"]) <= set(m.DEFAULTS)
     assert "每一批修 bug 都适用" in b["task"] and "行为和老的完全一样" not in b["task"]
-    assert "前端、工程文件都不收" in b["task"] and not m.is_web("16a")
+    assert "前端、工程文件都不收" in b["task"] and not m.is_web(n)
     m.check_changes({"src/InstantDelivery.Api/Controllers/PackagesController.cs": "x"}, b)
     for path in ("src/web/app/staff/menu.ts", "src/web/app/x.cs", "src/InstantDelivery.Api/InstantDelivery.Api.csproj",
                  "baseline/Baseline.Tests/Tests/PermissionTests.cs", "src/level.txt"):
@@ -370,8 +371,9 @@ def test_a_fix_batch_may_change_the_api_but_not_the_web_app():
             m.check_changes({path: "x"}, b)
 
 
-def test_permission_tests_are_counted():
-    text = (m.REPO / "baseline/Baseline.Tests/Tests/PermissionTests.cs").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["PermissionTests", "DataLogicTests"])
+def test_fix_tests_are_counted(name):
+    text = (m.REPO / f"baseline/Baseline.Tests/Tests/{name}.cs").read_text(encoding="utf-8")
     n = text.count("[Fact(") + text.count("[InlineData(")
     assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
 
@@ -389,6 +391,13 @@ def test_ci_knows_every_batch():
 def test_fix_mutants_leave_valid_code(name, code, damaged):
     x = next(x for x in m.load_batch("16a")["mutants"] if x["name"] == name)
     assert re.sub(x["find"], x["put"], code) == damaged
+
+
+@pytest.mark.parametrize("name", ["empty-handed", "half-assigned", "vehicle-lost"])
+def test_16b_mutants_find_their_place_before_the_fix(name):
+    """这三处改坏的是方法的开头或不该变的条件，和 Agent 怎么修无关，所以现在的代码里就该各有一处。"""
+    x = next(x for x in m.load_batch("16b")["mutants"] if x["name"] == name)
+    assert len(re.findall(x["find"], (m.REPO / x["files"]).read_text(encoding="utf-8"))) == 1
 
 
 def test_still_active_mutant_finds_a_helper_class(tmp_path):

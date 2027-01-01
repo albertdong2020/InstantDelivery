@@ -104,7 +104,8 @@ public static class Batches
     };
 
     // Cases that recorded a bug, by the batch that fixes it. They stay, and still pass,
-    // against the old API. What is right instead is tested in PermissionTests (16a).
+    // against the old API. What is right instead is tested in PermissionTests (16a)
+    // and DataLogicTests (16b).
     // "Method(Customer)" is one row of a theory: the one whose first argument is that.
     private static readonly Dictionary<string, string[]> Replaced = new()
     {
@@ -114,6 +115,11 @@ public static class Batches
             "KnownBug_customer_can_read_all_packages", "KnownBug_customer_can_read_company_statistics",
             "KnownBug_customer_can_delete_an_employee", "KnownBug_customer_can_assign_a_package",
             "KnownBug_deleted_courier_can_log_in_and_see_all_packages", "Logged_courier_data(Customer)",
+        ],
+        ["16b"] =
+        [
+            "KnownBug_employee_without_packages_is_not_available", "KnownBug_assign_with_unknown_id_is_a_server_error",
+            "KnownBug_unknown_vehicle_takes_the_current_one_away",
         ],
     };
 
