@@ -10,7 +10,7 @@
 
 ## 验收
 
-先用 `dotnet build src/InstantDelivery.slnx` 确认能编译，再运行 `bash migrator/verify.sh --api > /tmp/v.log 2>&1; tail -100 /tmp/v.log`，约需几分钟，最后一行要有“API 通过”。你没有改前端，所以不用跑完整的 `verify.sh`，外层程序会替你跑。
+先用 `dotnet build src/InstantDelivery.slnx` 确认能编译，再运行 `bash migrator/verify.sh --api > /tmp/v.log 2>&1; tail -100 /tmp/v.log`，约需几分钟，最后一行要有“API 通过”。不用跑完整的 `verify.sh`，外层程序会替你跑。
 
 SQL Server 已经起好，连接串在环境变量 `BASELINE_SQL` 里（没有指定数据库）。验收会反复把数据库 `InstantDeliveryDb` 恢复成冻结的样子，所以你可以随便改里面的数据。
 
