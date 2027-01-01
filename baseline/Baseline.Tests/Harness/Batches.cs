@@ -103,6 +103,20 @@ public static class Batches
         [8] = ["POST Customers/SendPackage", "POST Customers/UpdateProfile", "POST Users/ChangeRole/nobody"],
     };
 
+    // Cases that recorded a bug, by the batch that fixes it. They stay, and still pass,
+    // against the old API. What is right instead is tested in PermissionTests (16a).
+    // "Method(Customer)" is one row of a theory: the one whose first argument is that.
+    private static readonly Dictionary<string, string[]> Replaced = new()
+    {
+        ["16a"] =
+        [
+            "KnownBug_customer_can_read_employee_salary", "KnownBug_customer_can_page_through_all_employees",
+            "KnownBug_customer_can_read_all_packages", "KnownBug_customer_can_read_company_statistics",
+            "KnownBug_customer_can_delete_an_employee", "KnownBug_customer_can_assign_a_package",
+            "KnownBug_deleted_courier_can_log_in_and_see_all_packages", "Logged_courier_data(Customer)",
+        ],
+    };
+
     /// <summary>Called before every case (ApiTest). An unknown test fails instead of being skipped.</summary>
     public static void SkipIfLater()
     {
@@ -114,6 +128,10 @@ public static class Batches
 
         if (Settings.Batch > 0 && batch > Settings.Batch)
             Assert.Skip($"batch {batch}");
+        var row = $"{method}({test.TestMethodArguments.FirstOrDefault()})";
+        foreach (var fix in Settings.Fixed)
+            if (Replaced[fix].Contains(method) || Replaced[fix].Contains(row)) // an unknown batch throws
+                Assert.Skip($"fixed in batch {fix}");
         if (Settings.RunLog.Length > 0)
             File.AppendAllText(Settings.RunLog, $"{batch} {test.UniqueID}\n");
     }

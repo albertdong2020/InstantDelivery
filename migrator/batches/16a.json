@@ -1,0 +1,41 @@
+{
+  "title": "批 16a：权限——按角色限制端点，删除员工时停用账号",
+  "allow": "src/",
+  "scope": "src/InstantDelivery.",
+  "refused": "前端、工程文件",
+  "suffixes": [
+    ".cs"
+  ],
+  "packages": {},
+  "max_files": 15,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "employees-open",
+      "what": "员工的端点不再限定角色",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "\\(Roles = (?:[^()]|\\([^()]*\\))*\\)",
+      "put": ""
+    },
+    {
+      "name": "still-active",
+      "what": "删除员工时没有停用账号",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "\\.LockoutEndDateUtc\\s*=(?!=)[^;]+;",
+      "put": ".LockoutEndDateUtc = null;"
+    },
+    {
+      "name": "cookie-lives",
+      "what": "账号停用以后，已经发出的 Cookie 还能用",
+      "files": "src/InstantDelivery.Api/**/*.cs",
+      "find": "\\w+\\.RejectPrincipal\\(\\);",
+      "put": "{ }"
+    }
+  ]
+}

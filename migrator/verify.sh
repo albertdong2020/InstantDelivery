@@ -4,7 +4,8 @@
 #
 # 做到第几批：VERIFY_BATCH（migrator.py 传进来），没有就看 src/level.txt（CI），再没有就是批 1。
 # 批 9 起是前端：后端的检查照跑，再打包前端，用真的浏览器走一遍（批次编号 10a、12b 这样的，数字部分用来比大小）。
-# --web：只做前端那几步，给 Agent 反复跑用；最后的验收和 CI 跑全部。
+# 批 16 起修 bug（16a 这样的）：录下那些 bug 的基线用例不再跑（BASELINE_FIXED），换成查正确行为的测试。
+# --web：只做前端那几步；--api：不做前端那几步。都是给 Agent 反复跑用的，最后的验收和 CI 跑全部。
 #
 # 批 2 起要有 SQL Server：BASELINE_SQL 是连接串，BASELINE_BAK 是 .bak 在 SQL Server 那边的路径。
 #
@@ -112,6 +113,8 @@ batch=${VERIFY_BATCH:-$(cat src/level.txt 2>/dev/null || echo 1)}
 pad=$batch; [[ $pad =~ ^[0-9]$ ]] && pad=0$pad      # 9 → 09，和文件名一样
 echo "== 验收到批 $batch"
 batch=${batch%%[a-z]*}                             # 10a → 10，下面只比大小
+# 修好了哪几批 bug，一共换掉几个基线用例（名单在 Harness/Batches.cs 的 Replaced）
+case $pad in 16a) fixed="16a"; replaced=11 ;; *) fixed=""; replaced=0 ;; esac
 
 if [ "${1:-}" = --web ]; then
   : "${BASELINE_SQL:?要有 SQL Server}"
@@ -143,7 +146,7 @@ fi
 
 if [ "$batch" -ge 3 ]; then
   # 到这一批为止应该真正运行的用例数。跳过的不能算通过，所以要数
-  case $batch in 3) want=13 ;; 4) want=42 ;; 5) want=85 ;; 6) want=115 ;; 7) want=135 ;; *) want=152 ;; esac
+  case $batch in 3) want=13 ;; 4) want=42 ;; 5) want=85 ;; 6) want=115 ;; 7) want=135 ;; *) want=$((152 - replaced)) ;; esac
   build_baseline
 
   # Agent 自己写的单元测试（批 6 起有：发邮件）。它们只是补充，不能代替基线
@@ -157,7 +160,7 @@ if [ "$batch" -ge 3 ]; then
   start_api
 
   echo "== 基线：批 3 到批 $batch"
-  if ! BASELINE_BATCH=$batch BASELINE_RUN_LOG="$tool/ran.txt" dotnet "$tests" -noColor >"$tool/tests.log" 2>&1; then
+  if ! BASELINE_BATCH=$batch BASELINE_FIXED="$fixed" BASELINE_RUN_LOG="$tool/ran.txt" dotnet "$tests" -noColor >"$tool/tests.log" 2>&1; then
     grep -v '\[SKIP\]' "$tool/tests.log" | tail -80
     echo "== API 日志的最后几行"; tail -20 "$tool/api.log"
     exit 1
@@ -179,7 +182,24 @@ if [ "$batch" -ge 3 ]; then
       tail -60 "$tool/warehouse.log"; exit 1
     fi
   fi
+
+  if [[ " $fixed " == *" 16a "* ]]; then
+    echo "== 批 16a：谁能做什么"
+    dotnet "$tests" -noColor -explicit only -class Baseline.Tests.Tests.PermissionTests >"$tool/permission.log" 2>&1 || true
+    if ! grep -q 'Total: 39, Errors: 0, Failed: 0, Skipped: 0' "$tool/permission.log"; then
+      # 记录只留最后 6000 字，所以挑着打：角色的每条一行，最多 8 条；其他的带上断言
+      grep -q 'Total:' "$tool/permission.log" || tail -40 "$tool/permission.log"
+      echo "角色不对的端点：$(grep -c 'is for .* only, but' "$tool/permission.log") 个，前 8 个："
+      grep 'is for .* only, but' "$tool/permission.log" | cut -c1-200 | head -8 || true
+      grep -A6 '\[FAIL\]' "$tool/permission.log" | grep -v Only_these_roles | awk '/\[FAIL\]/{n=6} n-->0' | grep -v 'is for .* only, but' | cut -c1-160 | head -40 || true
+      echo "API 日志："; tail -5 "$tool/api.log" | cut -c1-200
+      grep 'Total:' "$tool/permission.log" || true
+      echo "停在“批 16a：谁能做什么”。前面的都通过了，基线 $got 个"
+      exit 1
+    fi
+  fi
 fi
 
+if [ "${1:-}" = --api ]; then echo "== API 通过（批 $pad）。这不是全部验收"; exit; fi
 if [ "$batch" -ge 9 ]; then web_checks; fi
 echo "== 验收通过（批 $pad）"

@@ -282,7 +282,7 @@ def test_cookie_rules_are_counted():
     assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
 
 
-WEB = m.BATCHES[m.WEB_FROM:]
+WEB = [n for n in m.BATCHES if m.is_web(n)]
 
 
 @pytest.mark.parametrize("n", WEB)
@@ -354,3 +354,38 @@ def test_warehouse_tests_are_counted():
     text = (m.REPO / "baseline/Baseline.Tests/Tests/WarehouseTests.cs").read_text(encoding="utf-8")
     n = text.count("[Fact(") + text.count("[InlineData(")
     assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 批 16：修 API 的 bug
+
+def test_a_fix_batch_may_change_the_api_but_not_the_web_app():
+    b = m.load_batch("16a")
+    assert b["title"].startswith("批 16a：") and set(b["limits"]) <= set(m.DEFAULTS)
+    assert "每一批修 bug 都适用" in b["task"] and "行为和老的完全一样" not in b["task"]
+    assert "前端、工程文件都不收" in b["task"] and not m.is_web("16a")
+    m.check_changes({"src/InstantDelivery.Api/Controllers/PackagesController.cs": "x"}, b)
+    for path in ("src/web/app/staff/menu.ts", "src/web/app/x.cs", "src/InstantDelivery.Api/InstantDelivery.Api.csproj",
+                 "baseline/Baseline.Tests/Tests/PermissionTests.cs", "src/level.txt"):
+        with pytest.raises(m.Refused):
+            m.check_changes({path: "x"}, b)
+
+
+def test_permission_tests_are_counted():
+    text = (m.REPO / "baseline/Baseline.Tests/Tests/PermissionTests.cs").read_text(encoding="utf-8")
+    n = text.count("[Fact(") + text.count("[InlineData(")
+    assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
+
+
+def test_ci_knows_every_batch():
+    for f in (m.HERE / "github/ci.yml", m.REPO / ".github/workflows/ci.yml"):
+        assert f'all=" {" ".join(m.BATCHES)} "' in f.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name, code, damaged", [
+    ("still-active", "employee.User.LockoutEndDateUtc = new DateTime(9999, 12, 31);", "employee.User.LockoutEndDateUtc = null;"),
+    ("cookie-lives", "if (gone) context.RejectPrincipal();", "if (gone) { }"),
+    ("employees-open", "[Authorize(Roles = nameof(Role.AdministrativeEmployee))]", "[Authorize]"),
+])
+def test_fix_mutants_leave_valid_code(name, code, damaged):
+    x = next(x for x in m.load_batch("16a")["mutants"] if x["name"] == name)
+    assert re.sub(x["find"], x["put"], code) == damaged
