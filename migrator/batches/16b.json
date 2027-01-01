@@ -41,8 +41,8 @@
       "name": "every-event",
       "what": "寄件统计又把每条历史算一次",
       "files": "src/InstantDelivery.Api/Controllers/CustomersController.cs",
-      "find": "\\w+\\.EventType == PackageEventType\\.ReadyToPickFromSender",
-      "put": "true"
+      "find": "\\.Select\\(p => new\\s*\\{\\s*PackageId = p\\.Id,[\\s\\S]*?ReadyToPickFromSender\\)\\s*\\.Min\\(ev => \\(DateTime\\?\\)ev\\.Date\\),\\s*\\}\\)",
+      "put": ".SelectMany(p => _context.PackageEvents.Where(ev => ev.Package.Id == p.Id).Select(ev => new { PackageId = p.Id, p.Cost, SentOn = (DateTime?)ev.Date }))"
     }
   ]
 }
