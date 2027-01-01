@@ -389,3 +389,12 @@ def test_ci_knows_every_batch():
 def test_fix_mutants_leave_valid_code(name, code, damaged):
     x = next(x for x in m.load_batch("16a")["mutants"] if x["name"] == name)
     assert re.sub(x["find"], x["put"], code) == damaged
+
+
+def test_still_active_mutant_finds_a_helper_class(tmp_path):
+    """停用写在 Controller 里还是抽成单独的类，都要找得到。"""
+    f = tmp_path / "src/InstantDelivery.Api/Accounts/DeactivatedAccount.cs"
+    f.parent.mkdir(parents=True)
+    f.write_text("user.LockoutEndDateUtc = DeactivatedUntil;", encoding="utf-8")
+    m.damage_with(next(x for x in m.load_batch("16a")["mutants"] if x["name"] == "still-active"))(tmp_path)
+    assert f.read_text(encoding="utf-8") == "user.LockoutEndDateUtc = null;"

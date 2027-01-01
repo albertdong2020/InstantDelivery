@@ -26,7 +26,7 @@
     {
       "name": "still-active",
       "what": "删除员工时没有停用账号",
-      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "files": "src/InstantDelivery.Api/**/*.cs",
       "find": "\\.LockoutEndDateUtc\\s*=(?!=)[^;]+;",
       "put": ".LockoutEndDateUtc = null;"
     },
