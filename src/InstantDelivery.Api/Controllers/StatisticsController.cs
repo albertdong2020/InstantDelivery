@@ -1,3 +1,4 @@
+using InstantDelivery.Common.Enums;
 using System.Linq;
 using InstantDelivery.Domain;
 using InstantDelivery.Model.Statistics;
@@ -23,6 +24,7 @@ namespace InstantDelivery.Api.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Finance")]
         public IActionResult Finance()
         {
@@ -40,6 +42,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>
         /// 包裹数量按“恰好 1 个员工”和“0 个员工”分类；有 2 个或更多员工的包裹两边都不算（照老代码）。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("General")]
         public IActionResult General()
         {

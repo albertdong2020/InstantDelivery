@@ -4,6 +4,7 @@ using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using InstantDelivery.Api.Accounts;
 using InstantDelivery.Api.Email;
 using InstantDelivery.Api.Http;
 using InstantDelivery.Api.Mapping;
@@ -42,6 +43,8 @@ namespace InstantDelivery.Api.Controllers
             _mailer = mailer;
         }
 
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
@@ -78,6 +81,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>
         /// 没有负责人时是 200 和空正文，不是 404。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("{id}/Employee")]
         public IActionResult GetAssignedEmployee(int id)
         {
@@ -95,6 +99,7 @@ namespace InstantDelivery.Api.Controllers
         /// 员工编号不是数字，或者员工不存在，都不筛选（照老代码）。
         /// status 不认识的值由模型绑定忽略，取默认值 All。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("Employee/Page")]
         public IActionResult GetPage([FromQuery] PageQuery query, string id = "",
             PackageStatusFilter status = PackageStatusFilter.All, string employeeId = "")
@@ -112,8 +117,9 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 当前账号没有关联员工时，返回全部包裹（照老代码的 bug，保留）。
+        /// 当前账号没有关联员工时，返回空的一页（pageCount 为 0），不再返回全部包裹。
         /// </summary>
+        [Authorize(Roles = nameof(Role.Courier))]
         [HttpGet("LoggedEmployee/Page")]
         public IActionResult GetPageForLoggedEmployee([FromQuery] PageQuery query, string id = "",
             PackageStatusFilter status = PackageStatusFilter.All)
@@ -121,7 +127,11 @@ namespace InstantDelivery.Api.Controllers
             IQueryable<Package> packages = _context.Packages;
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var employee = _context.Employees.FirstOrDefault(e => e.User.Id == userId);
-            if (employee != null)
+            if (employee == null)
+            {
+                packages = packages.Where(p => false);
+            }
+            else
             {
                 packages = PackagesOfEmployee(employee.Id);
             }
@@ -141,6 +151,7 @@ namespace InstantDelivery.Api.Controllers
         /// 登记包裹：状态固定为 InWarehouse，费用由服务端算，Id 由数据库给。
         /// 校验不过是 400 和空正文。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost("Register")]
         public IActionResult Register([FromBody] PackageDto package)
         {
@@ -185,6 +196,7 @@ namespace InstantDelivery.Api.Controllers
         /// 保存后给员工发邮件（收件地址为空就不发）。
         /// </summary>
         [BufferRequestBody]
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPost("Assign/{packageId:int}")]
         public async Task<IActionResult> AssignPackage(int packageId)
         {
@@ -216,6 +228,7 @@ namespace InstantDelivery.Api.Controllers
         /// 正文是包裹编号。
         /// </summary>
         [BufferRequestBody]
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee) + "," + nameof(Role.Courier))]
         [HttpPost("MarkAsDelivered")]
         public async Task<IActionResult> MarkAsDelivered()
         {
@@ -231,6 +244,10 @@ namespace InstantDelivery.Api.Controllers
             if (owner == null)
             {
                 return ApiResults.Empty(400);
+            }
+            if (!CanOperateOn(owner))
+            {
+                return NotFound();
             }
             package.Status = PackageStatus.Delivered;
             _context.PackageEvents.Add(new PackageEvent
@@ -250,6 +267,7 @@ namespace InstantDelivery.Api.Controllers
         /// 老代码里 SQL 的 SUM 对空集合是 NULL，比较不成立，所以没有别的包裹的员工被排除了。
         /// EF Core 的 Sum 对空集合是 0，会把他们放进来，所以这里明确要求“至少有一个别的包裹”。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("AvailableEmployees/Page")]
         public IActionResult GetAvailableEmployeesPage(int packageId, [FromQuery] PageQuery query)
         {
@@ -266,6 +284,7 @@ namespace InstantDelivery.Api.Controllers
         /// <summary>
         /// 删除包裹。不写 PackageHistory（老代码也不写）。
         /// </summary>
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
@@ -283,6 +302,7 @@ namespace InstantDelivery.Api.Controllers
         /// 员工交还包裹（正文是包裹编号）。包裹不存在、或者没有员工持有：404。
         /// </summary>
         [BufferRequestBody]
+        [Authorize(Roles = nameof(Role.AdministrativeEmployee) + "," + nameof(Role.Courier))]
         [HttpPost("DetachPackageFromEmployee")]
         public async Task<IActionResult> DetachPackageFromEmployee()
         {
@@ -299,6 +319,10 @@ namespace InstantDelivery.Api.Controllers
             {
                 return NotFound();
             }
+            if (!CanOperateOn(employee))
+            {
+                return NotFound();
+            }
             employee.Packages.Remove(package);
             package.Status = PackageStatus.NoticeLeft;
             _context.PackageEvents.Add(new PackageEvent
@@ -309,6 +333,24 @@ namespace InstantDelivery.Api.Controllers
             });
             _context.SaveChanges();
             return Ok();
+        }
+
+        /// <summary>
+        /// 行政员工可以操作任何包裹；快递员只能操作自己手上的（持有人就是他关联的员工）。
+        /// 账号没有关联员工时，不是他的。
+        /// </summary>
+        private bool CanOperateOn(Employee holder)
+        {
+            if (User.IsInRole(nameof(Role.AdministrativeEmployee)))
+            {
+                return true;
+            }
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var myEmployeeId = _context.Employees
+                .Where(e => e.User.Id == userId)
+                .Select(e => (int?)e.Id)
+                .FirstOrDefault();
+            return myEmployeeId.HasValue && myEmployeeId.Value == holder.Id;
         }
 
         /// <summary>
