@@ -44,7 +44,6 @@ namespace InstantDelivery.Api.Controllers
         }
 
         [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
-        [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
