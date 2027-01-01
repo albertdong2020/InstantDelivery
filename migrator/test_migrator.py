@@ -302,7 +302,7 @@ def test_web_batch_files_are_complete(n):
 
 def test_every_browser_test_file_belongs_to_a_batch():
     found = {f.name.split("-")[0] for f in (m.REPO / "src/web/e2e").glob("*.spec.mjs")}
-    assert found == {m.pad(n) for n in WEB}
+    assert found == {m.pad(n) for n in WEB} | {"16c"}      # 16c 修 API，也改界面
 
 
 @pytest.mark.parametrize("path", ["src/InstantDelivery.Api/Program.cs", "src/web/package.json", "src/web/vite.config.mjs",
@@ -359,19 +359,22 @@ def test_warehouse_tests_are_counted():
 # ---------------------------------------------------------------- 批 16：修 API 的 bug
 
 @pytest.mark.parametrize("n", sorted(m.FIXES))
-def test_a_fix_batch_may_change_the_api_but_not_the_web_app(n):
+def test_a_fix_batch_may_change_only_its_own_folders(n):
     b = m.load_batch(n)
     assert b["title"].startswith(f"批 {n}：") and set(b["limits"]) <= set(m.DEFAULTS)
     assert "每一批修 bug 都适用" in b["task"] and "行为和老的完全一样" not in b["task"]
-    assert "前端、工程文件都不收" in b["task"] and not m.is_web(n)
-    m.check_changes({"src/InstantDelivery.Api/Controllers/PackagesController.cs": "x"}, b)
-    for path in ("src/web/app/staff/menu.ts", "src/web/app/x.cs", "src/InstantDelivery.Api/InstantDelivery.Api.csproj",
+    web = n == "16c"                                 # 只有它连界面一起改
+    assert ("工程文件、浏览器测试都不收" if web else "前端、工程文件都不收") in b["task"] and not m.is_web(n)
+    assert ("这一批还改前端" in b["task"]) == web
+    ok = ["src/InstantDelivery.Api/Controllers/PackagesController.cs", "src/web/app/staff/menu.ts"]
+    m.check_changes({path: "x" for path in ok[:1 + web]}, b)
+    for path in (*ok[1 + web:], "src/web/e2e/16c-errors.spec.mjs", "src/web/vite.config.ts", "src/InstantDelivery.Api/InstantDelivery.Api.csproj",
                  "baseline/Baseline.Tests/Tests/PermissionTests.cs", "src/level.txt"):
         with pytest.raises(m.Refused):
             m.check_changes({path: "x"}, b)
 
 
-@pytest.mark.parametrize("name", ["PermissionTests", "DataLogicTests"])
+@pytest.mark.parametrize("name", ["PermissionTests", "DataLogicTests", "ErrorAnswerTests"])
 def test_fix_tests_are_counted(name):
     text = (m.REPO / f"baseline/Baseline.Tests/Tests/{name}.cs").read_text(encoding="utf-8")
     n = text.count("[Fact(") + text.count("[InlineData(")
@@ -398,6 +401,17 @@ def test_16b_mutants_find_their_place_before_the_fix(name):
     """这三处改坏的是方法的开头或不该变的条件，和 Agent 怎么修无关，所以现在的代码里就该各有一处。"""
     x = next(x for x in m.load_batch("16b")["mutants"] if x["name"] == name)
     assert len(re.findall(x["find"], (m.REPO / x["files"]).read_text(encoding="utf-8"))) == 1
+
+
+@pytest.mark.parametrize("name", ["no-check", "no-reason"])
+def test_16c_mutants_find_their_place_before_the_fix(name):
+    x = next(x for x in m.load_batch("16c")["mutants"] if x["name"] == name)
+    assert len(re.findall(x["find"], (m.REPO / x["files"]).read_text(encoding="utf-8"))) == 1
+
+
+def test_only_web_mutants_skip_the_backend():
+    web = {x["name"]: m.damage_with(x).web for x in m.load_batch("16c")["mutants"]}
+    assert web == {"no-check": False, "no-reason": False, "still-500": True}
 
 
 def test_still_active_mutant_finds_a_helper_class(tmp_path):

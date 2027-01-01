@@ -1,0 +1,43 @@
+{
+  "title": "批 16c：报错和校验——改密码、修改员工、注册",
+  "allow": "src/",
+  "scope": ["src/InstantDelivery.", "src/web/app/"],
+  "refused": "工程文件、浏览器测试",
+  "suffixes": [
+    ".cs",
+    ".tsx",
+    ".ts"
+  ],
+  "packages": {},
+  "max_files": 10,
+  "max_lines": 2500,
+  "limits": {
+    "turns": 100,
+    "requests": 200,
+    "budget": 2.0,
+    "minutes": 75
+  },
+  "mutants": [
+    {
+      "name": "no-check",
+      "what": "修改员工时又不校验了",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "(IActionResult>? Put\\(\\[FromBody\\] EmployeeDto \\w+\\)\\s*\\{)",
+      "put": "\\1 ModelState.Clear();"
+    },
+    {
+      "name": "no-reason",
+      "what": "注册被拒时又不说原因",
+      "files": "src/InstantDelivery.Api/Controllers/CustomersController.cs",
+      "find": "(IActionResult> Register\\(\\[FromBody\\] CustomerRegisterDto (\\w+)\\)\\s*\\{)",
+      "put": "\\1 if (\\2?.UserName != null && \\2.UserName.Contains('-')) { return ApiResults.Message(400, \"System.String[]\"); }"
+    },
+    {
+      "name": "still-500",
+      "what": "界面还把 500 当成“密码不对”",
+      "files": "src/web/app/shared/PasswordForm.tsx",
+      "find": "\\.status === 400",
+      "put": ".status >= 400"
+    }
+  ]
+}

@@ -114,7 +114,7 @@ pad=$batch; [[ $pad =~ ^[0-9]$ ]] && pad=0$pad      # 9 → 09，和文件名一
 echo "== 验收到批 $batch"
 batch=${batch%%[a-z]*}                             # 10a → 10，下面只比大小
 # 修好了哪几批 bug，一共换掉几个基线用例（名单在 Harness/Batches.cs 的 Replaced）
-case $pad in 16a) fixed="16a"; replaced=11 ;; 16b) fixed="16a 16b"; replaced=15 ;; *) fixed=""; replaced=0 ;; esac
+case $pad in 16a) fixed="16a"; replaced=11 ;; 16b) fixed="16a 16b"; replaced=15 ;; 16c) fixed="16a 16b 16c"; replaced=18 ;; *) fixed=""; replaced=0 ;; esac
 
 if [ "${1:-}" = --web ]; then
   : "${BASELINE_SQL:?要有 SQL Server}"
@@ -208,6 +208,19 @@ if [ "$batch" -ge 3 ]; then
       echo "API 日志："; tail -5 "$tool/api.log" | cut -c1-200
       grep 'Total:' "$tool/data.log" || true
       echo "停在“批 16b：数据逻辑”。前面的都通过了，基线 $got 个"
+      exit 1
+    fi
+  fi
+
+  if [[ " $fixed " == *" 16c "* ]]; then
+    echo "== 批 16c：报错和校验"
+    dotnet "$tests" -noColor -explicit only -class Baseline.Tests.Tests.ErrorAnswerTests >"$tool/errors.log" 2>&1 || true
+    if ! grep -q 'Total: 13, Errors: 0, Failed: 0, Skipped: 0' "$tool/errors.log"; then
+      grep -q 'Total:' "$tool/errors.log" || tail -40 "$tool/errors.log"
+      grep -A5 '\[FAIL\]' "$tool/errors.log" | cut -c1-160 | head -70 || true
+      echo "API 日志："; tail -5 "$tool/api.log" | cut -c1-200
+      grep 'Total:' "$tool/errors.log" || true
+      echo "停在“批 16c：报错和校验”。前面的都通过了，基线 $got 个"
       exit 1
     fi
   fi

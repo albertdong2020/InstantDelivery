@@ -113,7 +113,7 @@ test('password change', async ({ page, api }) => {
   await errors(form, 'confirmNewPassword');
   await fill(form, { currentPassword: 'wrong123', confirmNewPassword: 'changed123' });
   await t(form, 'submit').click();
-  await expect(t(form, 'message-error')).toBeVisible();              // the API answers 500 (known bug 6)
+  await expect(t(form, 'message-error')).toBeVisible();              // 500 before batch 16c, 400 since
   await fill(form, { currentPassword: 'secret123', newPassword: 'changed123', confirmNewPassword: 'changed123' });
   await t(form, 'submit').click();
   await expect(t(form, 'message-success')).toBeVisible();

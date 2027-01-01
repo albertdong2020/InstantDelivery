@@ -59,9 +59,9 @@ NOT_EXPORTED = (BAK, "docs/screens/", "InstantDelivery.Domain/Resources/",
                 "InstantDelivery.Presentation/Resources/")
 LEVEL = "src/level.txt"          # master 上的新代码做到第几批。由 publish 写，Agent 不许动；CI 靠它决定跑哪些用例
 # 批次的先后。10、12 太大，拆成两半；前端从批 9 起
-BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14", "16a", "16b"]
+BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14", "16a", "16b", "16c"]
 WEB_FROM = BATCHES.index("9")
-FIXES = {"16a", "16b"}           # 修 API 的 bug：不是“行为照旧”，也不是前端
+FIXES = {"16a", "16b", "16c"}    # 修 API 的 bug：不是“行为照旧”，也不是重写前端。16c 连用到它的界面一起改
 DEFAULTS = {"turns": 60, "requests": 120, "budget": 1.0, "minutes": 30}      # batches/NN.json 的 limits 可以改
 # 工程文件也是代码：Target、构建事件、Import、来路不明的包都会在构建时执行命令，以后你在 VS 里一构建就会跑。
 # 危险的写法列不完，所以反过来：只许出现下面这些。以后的批次需要别的，先由人加进来。
@@ -171,15 +171,24 @@ def load_batch(n) -> dict:
     task = f.with_suffix(".md").read_text(encoding="utf-8")
     if str(n) != "1":                                # 每批都一样的规矩只写一份
         common = "common-web.md" if is_web(n) else "common-fix.md" if str(n) in FIXES else "common.md"
-        task += "\n\n" + (HERE / "batches" / common).read_text(encoding="utf-8") + rules(read_json(f))
+        task += "\n\n" + (HERE / "batches" / common).read_text(encoding="utf-8")
+        if str(n) in FIXES and any(x.startswith("src/web/") for x in scopes(read_json(f))):
+            task += (HERE / "batches" / "common-fix-web.md").read_text(encoding="utf-8")
+        task += rules(read_json(f))
     return {**read_json(f), "n": str(n), "task": task}
+
+
+def scopes(b: dict) -> tuple[str, ...]:
+    """这一批许改哪些目录。json 里写一个字符串，或者一个列表。"""
+    s = b.get("scope", b["allow"])
+    return (s,) if isinstance(s, str) else tuple(s)
 
 
 def rules(b: dict) -> str:
     """check_changes 会查什么，原样告诉 Agent。从同一份 json 生成，不会两边不一致。"""
     if "scope" in b:
         return ("\n## 交上来的文件要满足（不满足就整次作废，verify.sh 不查这些）\n\n"
-                f"- 只收 `{b['scope']}` 下的 {'、'.join(b['suffixes'])} 文件；改动最多 {b['max_files']} 个文件、共 {b['max_lines']} 行；"
+                f"- 只收 {'、'.join(f'`{x}`' for x in scopes(b))} 下的 {'、'.join(b['suffixes'])} 文件；改动最多 {b['max_files']} 个文件、共 {b['max_lines']} 行；"
                 "路径里只能有字母、数字、`.`、`_`、`-`\n"
                 f"- {b.get('refused', 'API、工程文件、浏览器测试')}都不收。觉得它们有错，写进最后说明\n")
     tags = "、".join(sorted(CSPROJ_TAGS))
@@ -310,8 +319,8 @@ def check_changes(changes: dict[str, str | None], batch: dict) -> None:
             bad.append(f"路径不合格 {path!r}")
         elif path == LEVEL:
             bad.append(f"{LEVEL} 由外层程序写")
-        elif not path.startswith(batch.get("scope", allow)):
-            bad.append(f"这一批只许改 {batch['scope']}，不许动 {path}")
+        elif not path.startswith(scopes(batch)):
+            bad.append(f"这一批只许改 {'、'.join(scopes(batch))}，不许动 {path}")
         elif text is not None and not path.endswith(tuple(batch["suffixes"])):
             bad.append(f"这一批不该有 {path}")
         elif text is not None and path.endswith((".csproj", ".slnx")):
@@ -440,7 +449,7 @@ def verify(ref: str, changes: dict[str, str | None], tree: Path, n, damage=None)
     t0 = time.monotonic()
     try:
         proxy_up(tree.parent / f"{tree.name}-logs", MODEL, 0)
-        quick = damage and is_web(n)                 # 前端的 mutant 只影响网页：不重跑后端，也只跑本批的浏览器测试
+        quick = damage and damage.web                # 改坏的是网页：不重跑后端，也只跑本批的浏览器测试
         extra = {"VERIFY_BATCH": str(n), **({"WEB_SPEC": pad(n)} if quick else {}),
                  **(sql_up(tree.parent / "bak", ref) if order(n) >= 1 else {})}
         r = in_box(verify_args(f"migrator-verify-{secrets.token_hex(3)}", tree, extra), "bash", "migrator/verify.sh",
@@ -543,6 +552,7 @@ def damage_with(m: dict):
                 p.write_bytes(new.encode("utf-8"))
         if not hits:
             raise Refused("no_match", f"{m['files']} 里没有 {m['find']}")
+    go.web = m["files"].startswith("src/web/")
     return go
 
 
