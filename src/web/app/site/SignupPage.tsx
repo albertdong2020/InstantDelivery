@@ -1,4 +1,4 @@
-// 注册。失败时显示 API 回答里的 message（照老代码，可能是 System.String[]，不要替它改）。
+// 注册。失败时显示 API 回答里的 message（用户名、密码不合规时是具体原因）。
 import { useNavigate } from 'react-router';
 import { api, messageOf } from '../shared/api';
 import { AddressFields } from '../shared/AddressFields';
