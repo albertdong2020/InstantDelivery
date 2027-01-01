@@ -211,10 +211,10 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 只算今年（按事件的月份）和本周（从周日开始，到现在为止之后的事件也算，照老代码）。
-        /// 每条“包裹-事件”算一次：同一个包裹有几条事件就被算几次，费用和数量都是这样（照老代码）。
-        /// 事件先在数据库里筛出来，按星期几和月份的分组在内存里做（EF Core 不能翻译 DayOfWeek 分组）。
-        /// 行的顺序按包裹编号、事件编号，和老代码的连接顺序一致，分组的先后也就一致。
+        /// 每个包裹只算一次，日期用寄出那天（ReadyToPickFromSender 的那条历史），后来的事件不影响。
+        /// 月份、今年、本周（从周日开始）都按这个日期。没有寄出记录的包裹不算。
+        /// 寄出日期先在数据库里取出来，按星期几和月份的分组在内存里做（EF Core 不能翻译 DayOfWeek 分组）。
+        /// 行的顺序按包裹编号。
         /// </summary>
         [HttpGet("Packages/Statistics")]
         public IActionResult GetPackageStatistics()
@@ -229,11 +229,18 @@ namespace InstantDelivery.Api.Controllers
             var year = now.Year;
 
             var rows = PackagesOfCustomer(customer.Id)
-                .SelectMany(p => _context.PackageEvents
-                    .Where(ev => ev.Package.Id == p.Id && (ev.Date.Year == year || ev.Date >= weekStart))
-                    .Select(ev => new { PackageId = p.Id, EventId = ev.Id, ev.Date, p.Cost }))
+                .Select(p => new
+                {
+                    PackageId = p.Id,
+                    p.Cost,
+                    SentOn = _context.PackageEvents
+                        .Where(ev => ev.Package.Id == p.Id && ev.EventType == PackageEventType.ReadyToPickFromSender)
+                        .Min(ev => (DateTime?)ev.Date),
+                })
+                .ToList()
+                .Where(r => r.SentOn.HasValue)
+                .Select(r => new { r.PackageId, r.Cost, Date = r.SentOn.Value })
                 .OrderBy(r => r.PackageId)
-                .ThenBy(r => r.EventId)
                 .ToList();
 
             var monthStatistics = rows
