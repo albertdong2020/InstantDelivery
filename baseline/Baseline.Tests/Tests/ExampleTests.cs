@@ -33,7 +33,7 @@ public class ExampleTests : ApiTest
     [Fact]
     public async Task Vehicle_models_list()
     {
-        using var resp = await Api.Get("Vehicles/Models", As.Admin);
+        using var resp = await Api.Get("Vehicles/Models", As.Employee);
         await Golden.Check("Vehicles/Models-Admin", resp);
     }
 
@@ -44,7 +44,7 @@ public class ExampleTests : ApiTest
     {
         using var resp = await Api.Get(
             "Employees/Page?PageSize=5&PageIndex=1&SortDirection=Descending&SortProperty=LastName&lastName=A",
-            As.Admin);
+            As.Employee);
         await Golden.Check("Employees/Page-SortFilter", resp);
     }
 
@@ -84,10 +84,10 @@ public class ExampleTests : ApiTest
             AvailableSpaceX = 2.0,
             AvailableSpaceY = 1.5,
             AvailableSpaceZ = 1.8,
-        }, As.Admin);
+        }, As.Employee);
         await Golden.Check("Vehicles/Models-Add", created);
 
-        using var list = await Api.Get("Vehicles/Models", As.Admin);
+        using var list = await Api.Get("Vehicles/Models", As.Employee);
         await Golden.Check("Vehicles/Models-AfterAdd", list);
 
         await FrozenDatabase.Fresh(); // leave the frozen data for the next test
@@ -109,10 +109,10 @@ public class ExampleTests : ApiTest
             AvailableSpaceX = 2.0,
             AvailableSpaceY = 1.5,
             AvailableSpaceZ = 1.8,
-        }, As.Admin);
+        }, As.Employee);
         await Golden.Check("Vehicles/Models-Add-FractionalPayload", rejected);
 
-        using var list = await Api.Get("Vehicles/Models", As.Admin);
+        using var list = await Api.Get("Vehicles/Models", As.Employee);
         await Golden.Check("Vehicles/Models-Admin", list); // unchanged: same golden as the plain read
 
         await FrozenDatabase.Fresh();

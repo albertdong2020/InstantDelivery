@@ -32,6 +32,12 @@ public static class Settings
     /// <summary>Run only the cases of migration batches up to this one. 0 = all of them (the default).</summary>
     public static int Batch { get; } = int.Parse(Env("BASELINE_BATCH", "0"));
 
+    /// <summary>
+    /// Bug-fix batches already in the API under test, e.g. "16a 16b". The cases that
+    /// recorded those bugs are skipped. Empty (the default) for the old API.
+    /// </summary>
+    public static string[] Fixed { get; } = Env("BASELINE_FIXED", "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
     /// <summary>If set, every case that really runs adds one line here, so verify.sh can count them.</summary>
     public static string RunLog { get; } = Env("BASELINE_RUN_LOG", "");
 

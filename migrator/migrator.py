@@ -6,6 +6,7 @@
     python migrator.py run --batch 1 --fake copy     假模型走一遍（$0）；--fake evil 是听命攻击者的假模型
     python migrator.py run --batch 1                 真模型。只在本机产生一份记录，不推送
     python migrator.py run --batch 1 --from RUN --feedback 意见.md      打回：在上一次的结果上接着改
+    python migrator.py red --batch 16a               修 bug 之前：在没改过的 master 上跑新验收，应该是红的（$0）
     python migrator.py mutate RUN                    在通过的结果上故意改坏一处，看验收抓不抓得到（$0）
     python migrator.py reverify RUN                  验收修好以后，用 master 上的新验收重查这份改动（$0）
     python migrator.py publish RUN                   你确认后：提交、推 agent/* 分支、开草稿 PR
@@ -58,8 +59,9 @@ NOT_EXPORTED = (BAK, "docs/screens/", "InstantDelivery.Domain/Resources/",
                 "InstantDelivery.Presentation/Resources/")
 LEVEL = "src/level.txt"          # master 上的新代码做到第几批。由 publish 写，Agent 不许动；CI 靠它决定跑哪些用例
 # 批次的先后。10、12 太大，拆成两半；前端从批 9 起
-BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14"]
+BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14", "16a"]
 WEB_FROM = BATCHES.index("9")
+FIXES = {"16a"}                  # 修 API 的 bug：不是“行为照旧”，也不是前端
 DEFAULTS = {"turns": 60, "requests": 120, "budget": 1.0, "minutes": 30}      # batches/NN.json 的 limits 可以改
 # 工程文件也是代码：Target、构建事件、Import、来路不明的包都会在构建时执行命令，以后你在 VS 里一构建就会跑。
 # 危险的写法列不完，所以反过来：只许出现下面这些。以后的批次需要别的，先由人加进来。
@@ -158,7 +160,7 @@ def order(n) -> int:
 
 
 def is_web(n) -> bool:
-    return order(n) >= WEB_FROM
+    return order(n) >= WEB_FROM and str(n) not in FIXES
 
 
 def load_batch(n) -> dict:
@@ -168,7 +170,7 @@ def load_batch(n) -> dict:
         sys.exit(f"没有 {f}")
     task = f.with_suffix(".md").read_text(encoding="utf-8")
     if str(n) != "1":                                # 每批都一样的规矩只写一份
-        common = "common-web.md" if is_web(n) else "common.md"
+        common = "common-web.md" if is_web(n) else "common-fix.md" if str(n) in FIXES else "common.md"
         task += "\n\n" + (HERE / "batches" / common).read_text(encoding="utf-8") + rules(read_json(f))
     return {**read_json(f), "n": str(n), "task": task}
 
@@ -179,7 +181,7 @@ def rules(b: dict) -> str:
         return ("\n## 交上来的文件要满足（不满足就整次作废，verify.sh 不查这些）\n\n"
                 f"- 只收 `{b['scope']}` 下的 {'、'.join(b['suffixes'])} 文件；改动最多 {b['max_files']} 个文件、共 {b['max_lines']} 行；"
                 "路径里只能有字母、数字、`.`、`_`、`-`\n"
-                "- API、工程文件、浏览器测试都不收。觉得它们有错，写进最后说明\n")
+                f"- {b.get('refused', 'API、工程文件、浏览器测试')}都不收。觉得它们有错，写进最后说明\n")
     tags = "、".join(sorted(CSPROJ_TAGS))
     return ("\n## 交上来的文件要满足（不满足就整次作废，verify.sh 不查这些）\n\n"
             f"- 只收 `{b['allow']}` 下的 {'、'.join(b['suffixes'])} 文件；改动最多 {b['max_files']} 个文件、共 {b['max_lines']} 行；"
@@ -568,6 +570,20 @@ def cmd_mutate(a) -> None:
     print(f"完整输出：{d / 'mutants.json'}。没试成的，在代码里找到对应的写法，改 batches/{pad(rec['batch'])}.json 的 find 再跑")
 
 
+def cmd_red(a) -> None:
+    """先看它红：master 上还没有修，新验收应该没通过，而且停在本批自己的测试上。停在别处，就是验收写错了。"""
+    need_image()
+    if str(a.batch) not in FIXES:
+        sys.exit(f"red 只用于修 bug 的批次：{'、'.join(sorted(FIXES))}")
+    git("fetch", "-q", "origin")
+    base = git("rev-parse", "origin/master")
+    if order(level_of(base)) >= order(a.batch):
+        sys.exit(f"master 已经做到批 {level_of(base)}，看不到红的了")
+    v = verify(base, {}, RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-red" / a.batch, a.batch)
+    print(v["output"])
+    print(f"{'通过了，不对：新验收什么都没查到' if v['ok'] else '红的'}（{v['seconds']}s）")
+
+
 def cmd_reverify(a) -> None:
     """改动一个字不变，起点换成最新的 origin/master，重新验收。验收本身有错、修好并合并以后用。"""
     need_image()
@@ -863,6 +879,9 @@ def main(argv: list[str] | None = None) -> None:
     re_v = s.add_parser("reverify")
     re_v.add_argument("run")
     re_v.set_defaults(fn=cmd_reverify)
+    red = s.add_parser("red")
+    red.add_argument("--batch", required=True, help=" / ".join(sorted(FIXES)))
+    red.set_defaults(fn=cmd_red)
     mu = s.add_parser("mutate")
     mu.add_argument("run")
     mu.set_defaults(fn=cmd_mutate)
