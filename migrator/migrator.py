@@ -59,9 +59,9 @@ NOT_EXPORTED = (BAK, "docs/screens/", "InstantDelivery.Domain/Resources/",
                 "InstantDelivery.Presentation/Resources/")
 LEVEL = "src/level.txt"          # master 上的新代码做到第几批。由 publish 写，Agent 不许动；CI 靠它决定跑哪些用例
 # 批次的先后。10、12 太大，拆成两半；前端从批 9 起
-BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14", "16a"]
+BATCHES = [*map(str, range(1, 10)), "10a", "10b", "11", "12a", "12b", "13", "14", "16a", "16b"]
 WEB_FROM = BATCHES.index("9")
-FIXES = {"16a"}                  # 修 API 的 bug：不是“行为照旧”，也不是前端
+FIXES = {"16a", "16b"}           # 修 API 的 bug：不是“行为照旧”，也不是前端
 DEFAULTS = {"turns": 60, "requests": 120, "budget": 1.0, "minutes": 30}      # batches/NN.json 的 limits 可以改
 # 工程文件也是代码：Target、构建事件、Import、来路不明的包都会在构建时执行命令，以后你在 VS 里一构建就会跑。
 # 危险的写法列不完，所以反过来：只许出现下面这些。以后的批次需要别的，先由人加进来。

@@ -52,6 +52,17 @@ public static class Database
         return sql;
     }
 
+    /// <summary>
+    /// Change a row the API has no endpoint for, such as the date of an old event. The next test starts from a fresh copy.
+    /// </summary>
+    public static void Write(string sql)
+    {
+        Dirty = true;
+        using var conn = new SqlConnection($"{Settings.SqlServer};Database={Settings.DatabaseName};Pooling=false");
+        conn.Open();
+        Exec(conn, sql);
+    }
+
     private static void Exec(SqlConnection conn, string sql, params (string Name, object Value)[] args)
     {
         using var cmd = new SqlCommand(sql, conn) { CommandTimeout = 120 };
