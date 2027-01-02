@@ -30,11 +30,8 @@ namespace InstantDelivery.Api.Controllers
     [Route("Customers")]
     public class CustomersController : ControllerBase
     {
-        /// <summary>
-        /// 老代码用户名不合规时返回 result.Errors.ToString()，结果是 "System.String[]"。
-        /// 这是照录的 bug：正确的做法是把原因告诉用户，批 16 再改。
-        /// </summary>
-        public const string InvalidUserNameBody = "System.String[]";
+        /// <summary>用户名有不许用的字符（批 16c 起写明原因；允许的字符和老的规则一样）。</summary>
+        public const string InvalidUserNameMessage = "Nazwa użytkownika może zawierać tylko litery bez polskich znaków, cyfry oraz znaki @ _ .";
 
         /// <summary>用户名已被占用（老代码的波兰语提示，照录）。</summary>
         public const string UserNameTakenMessage = "Ta nazwa użytkownika jest już zajęta";
@@ -55,7 +52,8 @@ namespace InstantDelivery.Api.Controllers
 
         /// <summary>
         /// 注册客户（不用登录）。账号、角色、客户在同一次 SaveChanges 里写入，要么都有，要么都没有。
-        /// 用户名和密码的规则由 Identity 的 validator 检查（和老的 UserManager.Create 一样）；失败时正文是 InvalidUserNameBody。
+        /// 用户名和密码的规则由 Identity 的 validator 检查（和老的 UserManager.Create 一样）。先查用户名，再查密码；
+        /// 不合规时 400，正文 {"message": 原因}，什么都不存。
         /// </summary>
         [AllowAnonymous]
         [HttpPost("Register")]
@@ -75,9 +73,13 @@ namespace InstantDelivery.Api.Controllers
                 UserName = newCustomer.UserName,
                 SecurityStamp = System.Guid.NewGuid().ToString(),
             };
-            if (!await PassesIdentityValidationAsync(user, newCustomer.Password))
+            if (!await UserNameIsValidAsync(user))
             {
-                return ApiResults.Message(400, InvalidUserNameBody);
+                return ApiResults.Message(400, InvalidUserNameMessage);
+            }
+            if (!await PasswordIsValidAsync(user, newCustomer.Password))
+            {
+                return ApiResults.Message(400, ShortPasswordMessage());
             }
 
             var role = _context.Roles.Single(r => r.Name == Role.Customer.ToString());
@@ -271,10 +273,14 @@ namespace InstantDelivery.Api.Controllers
             });
         }
 
+        /// <summary>密码太短的原因。位数跟 Program.cs 里的 RequiredLength 走，现在是 6。</summary>
+        private string ShortPasswordMessage() =>
+            $"Hasło musi składać się z co najmniej {_userManager.Options.Password.RequiredLength} znaków";
+
         /// <summary>
-        /// 和老的 UserManager.Create 一样：先跑用户校验，再跑密码校验；任何一项失败都不建账号。
+        /// 和老的 UserManager.Create 用的是同一批校验器，只是分开跑，好告诉用户是哪一项不对。
         /// </summary>
-        private async Task<bool> PassesIdentityValidationAsync(AppUser user, string password)
+        private async Task<bool> UserNameIsValidAsync(AppUser user)
         {
             foreach (var validator in _userManager.UserValidators)
             {
@@ -283,6 +289,11 @@ namespace InstantDelivery.Api.Controllers
                     return false;
                 }
             }
+            return true;
+        }
+
+        private async Task<bool> PasswordIsValidAsync(AppUser user, string password)
+        {
             foreach (var validator in _userManager.PasswordValidators)
             {
                 if (!(await validator.ValidateAsync(_userManager, user, password)).Succeeded)

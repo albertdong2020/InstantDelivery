@@ -84,6 +84,9 @@ namespace InstantDelivery.Api.Controllers
             return Ok(roles);
         }
 
+        /// <summary>Identity 在当前密码不对时返回的错误代码（PasswordMismatch）。</summary>
+        private const string WrongCurrentPasswordCode = "PasswordMismatch";
+
         /// <summary>改密码。</summary>
         [HttpPost("ChangePassword")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
@@ -102,10 +105,13 @@ namespace InstantDelivery.Api.Controllers
                 {
                     return Ok();
                 }
+                // 当前密码不对：400、空正文（批 16c 修好，原来是 500）。
+                if (result.Errors.Any(e => e.Code == WrongCurrentPasswordCode))
+                {
+                    return ApiResults.Empty(400);
+                }
             }
 
-            // KnownBug_wrong_current_password_is_a_server_error：老代码这里是 BadRequest(ModelState)，
-            // 而 Web API 对“ModelState 有效却 BadRequest”会抛异常 → 500。照旧。
             return StatusCode(500);
         }
 

@@ -1,4 +1,4 @@
-// 修改密码：员工门户和客户门户共用。当前密码填错时 API 回答 500（老代码的 bug，照旧），这里当作“密码不对”。
+// 修改密码：员工门户和客户门户共用。当前密码填错时 API 回答 400（空正文）；其他失败（500、连不上）显示通用的出错提示。
 import { api, ApiError } from './api';
 import { minLength, required, same, type Rule } from './form';
 import { NoticeBar } from './NoticeBar';
@@ -27,7 +27,7 @@ async function changePassword(values: Values): Promise<Notice | null> {
       confirmNewPassword: values.confirmNewPassword,
     });
   } catch (error) {
-    const wrong = error instanceof ApiError && error.status === 500;
+    const wrong = error instanceof ApiError && error.status === 400;
     return { kind: 'error', text: wrong ? pl.wrongPassword : pl.passwordFailed };
   }
   return { kind: 'success', text: pl.passwordChanged };

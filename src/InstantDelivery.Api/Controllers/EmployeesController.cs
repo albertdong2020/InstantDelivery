@@ -184,12 +184,16 @@ namespace InstantDelivery.Api.Controllers
         }
 
         /// <summary>
-        /// 改员工。不校验（照录的 bug），也不改角色。
+        /// 改员工。和新增用同一套 EmployeeDto 的规则：先查资料（不合格 400、空正文），再查员工在不在（404）。不改角色。
         /// </summary>
         [Authorize(Roles = nameof(Role.AdministrativeEmployee))]
         [HttpPut]
         public IActionResult Put([FromBody] EmployeeDto employee)
         {
+            if (!ModelState.IsValid)
+            {
+                return ApiResults.Empty(400);
+            }
             var oldEmployee = _context.Employees.Find(employee.Id);
             if (oldEmployee == null)
             {
