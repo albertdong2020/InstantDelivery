@@ -302,7 +302,7 @@ def test_web_batch_files_are_complete(n):
 
 def test_every_browser_test_file_belongs_to_a_batch():
     found = {f.name.split("-")[0] for f in (m.REPO / "src/web/e2e").glob("*.spec.mjs")}
-    assert found == {m.pad(n) for n in WEB} | {"16c"}      # 16c 修 API，也改界面
+    assert found == {m.pad(n) for n in WEB} | {"16c", "16d"}      # 这两批修 API，也改界面
 
 
 @pytest.mark.parametrize("path", ["src/InstantDelivery.Api/Program.cs", "src/web/package.json", "src/web/vite.config.mjs",
@@ -363,7 +363,7 @@ def test_a_fix_batch_may_change_only_its_own_folders(n):
     b = m.load_batch(n)
     assert b["title"].startswith(f"批 {n}：") and set(b["limits"]) <= set(m.DEFAULTS)
     assert "每一批修 bug 都适用" in b["task"] and "行为和老的完全一样" not in b["task"]
-    web = n == "16c"                                 # 只有它连界面一起改
+    web = n in ("16c", "16d")                        # 只有这两批连界面一起改
     assert ("工程文件、浏览器测试都不收" if web else "前端、工程文件都不收") in b["task"] and not m.is_web(n)
     assert ("这一批还改前端" in b["task"]) == web
     ok = ["src/InstantDelivery.Api/Controllers/PackagesController.cs", "src/web/app/staff/menu.ts"]
@@ -379,6 +379,15 @@ def test_fix_tests_are_counted(name):
     text = (m.REPO / f"baseline/Baseline.Tests/Tests/{name}.cs").read_text(encoding="utf-8")
     n = text.count("[Fact(") + text.count("[InlineData(")
     assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
+
+
+def test_mail_tests_are_counted():
+    """一个文件两个类：没有配置邮件服务器的，和配置了的。"""
+    text = (m.REPO / "baseline/Baseline.Tests/Tests/MailTests.cs").read_text(encoding="utf-8")
+    off, on = text.split("public class MailTests ")
+    for part in (off, on):
+        n = part.count("[Fact(") + part.count("[InlineData(")
+        assert f"Total: {n}, Errors: 0" in (m.HERE / "verify.sh").read_text(encoding="utf-8")
 
 
 def test_ci_knows_every_batch():
@@ -410,8 +419,24 @@ def test_16c_mutants_find_their_place_before_the_fix(name):
 
 
 def test_only_web_mutants_skip_the_backend():
-    web = {x["name"]: m.damage_with(x).web for x in m.load_batch("16c")["mutants"]}
-    assert web == {"no-check": False, "no-reason": False, "still-500": True}
+    web = {x["name"]: m.damage_with(x).web for n in ("16c", "16d") for x in m.load_batch(n)["mutants"]}
+    assert {name for name, quick in web.items() if quick} == {"still-500", "mail-lies"}
+
+
+def test_16d_mutants_find_their_place():
+    """no-address 改的是现在就有的方法开头；另外两处要等 Agent 写出来，这里拿几种常见的写法试。"""
+    x = {x["name"]: x for x in m.load_batch("16d")["mutants"]}
+    a = x["no-address"]
+    assert len(re.findall(a["find"], (m.REPO / a["files"]).read_text(encoding="utf-8"))) == 1
+    a = x["always-sent"]
+    for code in ("new { id = employee.Id, emailSent }", "new { id = employee.Id, emailSent = sent }",
+                 "new { id = 1, emailSent = await _mailer.SendAsync(employee) }"):
+        assert re.sub(a["find"], a["put"], code).endswith("emailSent = true }")
+    assert re.sub(a["find"], a["put"], "var emailSent = await Send();\n return Ok(1); }") == "var emailSent = await Send();\n return Ok(1); }"
+    a = x["password-first"]
+    code = '[HttpPost("{id}/ResendPassword")]\n public async Task<IActionResult> ResendPassword(int id)\n {'
+    assert "e.Id == id)" in re.sub(a["find"], a["put"], code)
+    assert f"'{x['mail-lies']['put']}':" in (m.REPO / "src/web/e2e/kit.mjs").read_text(encoding="utf-8")
 
 
 def test_still_active_mutant_finds_a_helper_class(tmp_path):

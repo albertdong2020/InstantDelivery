@@ -1,0 +1,50 @@
+{
+  "title": "批 16d：邮件——新员工、分配包裹、重发密码",
+  "allow": "src/",
+  "scope": ["src/InstantDelivery.", "src/web/app/"],
+  "refused": "工程文件、浏览器测试",
+  "suffixes": [
+    ".cs",
+    ".tsx",
+    ".ts"
+  ],
+  "packages": {},
+  "max_files": 24,
+  "max_lines": 4000,
+  "limits": {
+    "turns": 140,
+    "requests": 280,
+    "budget": 2.0,
+    "minutes": 90
+  },
+  "mutants": [
+    {
+      "name": "no-address",
+      "what": "新员工没有邮箱也收",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "(IActionResult> Post\\(\\[FromBody\\] EmployeeAddDto (\\w+)\\)\\s*\\{)",
+      "put": "\\1 if (\\2 != null && string.IsNullOrEmpty(\\2.Email)) { \\2.Email = \"nobody@example.com\"; ModelState.Remove(\"Email\"); }"
+    },
+    {
+      "name": "always-sent",
+      "what": "信没发出去，也说发了",
+      "files": "src/InstantDelivery.Api/Controllers/*.cs",
+      "find": "\\bemailSent\\b(\\s*=\\s*[^,}\\n]+?)?(?=\\s*\\})",
+      "put": "emailSent = true"
+    },
+    {
+      "name": "password-first",
+      "what": "重发密码时先作废旧密码，再发信",
+      "files": "src/InstantDelivery.Api/Controllers/EmployeesController.cs",
+      "find": "(\\[HttpPost\\(\"\\{(\\w+)(?::int)?\\}/ResendPassword\"\\)\\][^{]*\\{)",
+      "put": "\\1 var mutantOwner = _context.Employees.Include(e => e.User).FirstOrDefault(e => e.Id == \\2); if (mutantOwner?.User != null) { mutantOwner.User.PasswordHash = \"\"; _context.SaveChanges(); }"
+    },
+    {
+      "name": "mail-lies",
+      "what": "API 说没发出去，网页收到的却是发了",
+      "files": "src/web/e2e/fault.txt",
+      "find": "none",
+      "put": "mail-lies"
+    }
+  ]
+}
