@@ -105,7 +105,7 @@ public static class Batches
 
     // Cases that recorded a bug, by the batch that fixes it. They stay, and still pass,
     // against the old API. What is right instead is tested in PermissionTests (16a),
-    // DataLogicTests (16b) and ErrorAnswerTests (16c).
+    // DataLogicTests (16b), ErrorAnswerTests (16c) and MailTests (16d).
     // "Method(Customer)" is one row of a theory: the one whose first argument is that.
     private static readonly Dictionary<string, string[]> Replaced = new()
     {
@@ -126,6 +126,7 @@ public static class Batches
             "KnownBug_wrong_current_password_is_a_server_error", "KnownBug_update_employee_saves_an_invalid_name",
             "KnownBug_register_hides_why_the_user_name_is_refused",
         ],
+        ["16d"] = ["Add_employee_then_it_is_listed_with_role_and_user_name"], // sends no e-mail address
     };
 
     /// <summary>Called before every case (ApiTest). An unknown test fails instead of being skipped.</summary>

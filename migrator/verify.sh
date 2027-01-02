@@ -32,10 +32,14 @@ port_free() {
   fi
 }
 
+# start_api mail：再配上邮件服务器。那是测试自己起的假服务器，只在本机；没有测试在跑时，就是连不上
 start_api() {
-  echo "== 起新 API"
+  echo "== 起新 API${1:+，配上假的邮件服务器}"
   port_free 5080
   (
+    if [ "${1:-}" = mail ]; then
+      export Email__Host=127.0.0.1 Email__Port=2525 Email__EnableSsl=false Email__From=noreply@example.com
+    fi
     cd "src/InstantDelivery.Api/bin/Release/net11.0"
     ASPNETCORE_URLS=http://127.0.0.1:5080 ASPNETCORE_ENVIRONMENT=Production Logging__LogLevel__Default=Warning \
     ConnectionStrings__DbConnection="$BASELINE_SQL;Database=InstantDeliveryDb;MultipleActiveResultSets=true;Pooling=false" \
@@ -44,6 +48,8 @@ start_api() {
   api=$!
   wait_for http://127.0.0.1:5080/ "$api" "$tool/api.log"
 }
+
+stop_api() { kill "$api" 2>/dev/null || true; wait "$api" 2>/dev/null || true; api=""; }
 
 # 任何回答都算起来了
 wait_for() {
@@ -114,13 +120,13 @@ pad=$batch; [[ $pad =~ ^[0-9]$ ]] && pad=0$pad      # 9 → 09，和文件名一
 echo "== 验收到批 $batch"
 batch=${batch%%[a-z]*}                             # 10a → 10，下面只比大小
 # 修好了哪几批 bug，一共换掉几个基线用例（名单在 Harness/Batches.cs 的 Replaced）
-case $pad in 16a) fixed="16a"; replaced=11 ;; 16b) fixed="16a 16b"; replaced=15 ;; 16c) fixed="16a 16b 16c"; replaced=18 ;; *) fixed=""; replaced=0 ;; esac
+case $pad in 16a) fixed="16a"; replaced=11 ;; 16b) fixed="16a 16b"; replaced=15 ;; 16c) fixed="16a 16b 16c"; replaced=18 ;; 16d) fixed="16a 16b 16c 16d"; replaced=19 ;; *) fixed=""; replaced=0 ;; esac
 
 if [ "${1:-}" = --web ]; then
   : "${BASELINE_SQL:?要有 SQL Server}"
   build_baseline
   dotnet build src/InstantDelivery.slnx -c Release --nologo -v quiet
-  start_api
+  start_api $([[ " $fixed " == *" 16d "* ]] && echo mail)
   web_checks
   echo "== 前端通过（批 $pad）。这不是全部验收"
   exit
@@ -223,6 +229,24 @@ if [ "$batch" -ge 3 ]; then
       echo "停在“批 16c：报错和校验”。前面的都通过了，基线 $got 个"
       exit 1
     fi
+  fi
+
+  if [[ " $fixed " == *" 16d "* ]]; then
+    # 先查没有配置 Email:Host 的时候，再配上假的邮件服务器，重启 API
+    for part in "MailOffTests|Total: 3, Errors: 0, Failed: 0, Skipped: 0|没有配置邮件服务器" "MailTests|Total: 20, Errors: 0, Failed: 0, Skipped: 0|配置了邮件服务器"; do
+      IFS='|' read -r class total what <<<"$part"
+      if [ "$class" = MailTests ]; then stop_api; start_api mail; fi
+      echo "== 批 16d：邮件，$what"
+      dotnet "$tests" -noColor -explicit only -class "Baseline.Tests.Tests.$class" >"$tool/mail.log" 2>&1 || true
+      if ! grep -q "$total" "$tool/mail.log"; then
+        grep -q 'Total:' "$tool/mail.log" || tail -40 "$tool/mail.log"
+        grep -A4 '\[FAIL\]' "$tool/mail.log" | cut -c1-150 | head -80 || true
+        echo "API 日志："; tail -5 "$tool/api.log" | cut -c1-200
+        grep 'Total:' "$tool/mail.log" || true
+        echo "停在“批 16d：邮件，$what”。前面的都通过了，基线 $got 个"
+        exit 1
+      fi
+    done
   fi
 fi
 

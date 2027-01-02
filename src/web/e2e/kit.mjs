@@ -47,6 +47,12 @@ const FAULTS = {
     const p = r.postDataJSON();
     return route.fallback({ postData: JSON.stringify({ ...p, length: p.width, width: p.length }) });
   },
+  // API 说信没发出去，页面收到的却是发了
+  'mail-lies': async (route, r) => {
+    if (!write(r)) return route.fallback();
+    const answer = await route.fetch();
+    return route.fulfill({ response: answer, body: (await answer.text()).replace(/"emailSent":\s*false/, '"emailSent":true') });
+  },
   // 统计里的数字都少 1
   'stats-off': async (route, r) => {
     if (!/Statistics/.test(r.url())) return route.fallback();
